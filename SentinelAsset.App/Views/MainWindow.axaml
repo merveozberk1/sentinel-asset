@@ -1,0 +1,64 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:SentinelAsset.App.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="700"
+        x:Class="SentinelAsset.App.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="Sentinel Asset"
+        Width="1200" Height="750" MinWidth="900" MinHeight="600">
+
+    <Design.DataContext>
+        <vm:MainViewModel />
+    </Design.DataContext>
+
+    <Window.Styles>
+        <!-- Sol menü satırları -->
+        <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="20,11" />
+            <Setter Property="Foreground" Value="#CBD5E1" />
+            <Setter Property="FontSize" Value="14" />
+        </Style>
+        <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#243247" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="#2F4160" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+    </Window.Styles>
+
+    <Grid ColumnDefinitions="230,*">
+
+        <!-- SOL: sidebar -->
+        <Border Grid.Column="0" Background="#1E293B">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="20,24,20,20" Spacing="2">
+                    <TextBlock Text="SENTINEL ASSET" Foreground="White"
+                               FontSize="16" FontWeight="Bold" />
+                    <TextBlock Text="Ekipman &amp; Zimmet Yönetimi" Foreground="#94A3B8"
+                               FontSize="11" />
+                </StackPanel>
+
+                <ListBox ItemsSource="{Binding MenuItems}"
+                         SelectedItem="{Binding SelectedMenuItem}"
+                         Background="Transparent" BorderThickness="0">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:NavItem">
+                            <TextBlock Text="{Binding Title}" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- SAĞ: seçilen sayfa -->
+        <Border Grid.Column="1" Background="#F1F5F9">
+            <ContentControl Content="{Binding CurrentPage}" />
+        </Border>
+
+    </Grid>
+</Window>

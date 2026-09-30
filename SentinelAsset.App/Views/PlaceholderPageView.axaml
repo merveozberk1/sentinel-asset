@@ -1,0 +1,13 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SentinelAsset.App.ViewModels"
+             x:Class="SentinelAsset.App.Views.PlaceholderPageView"
+             x:DataType="vm:PlaceholderPageViewModel">
+
+    <StackPanel Margin="32" Spacing="6">
+        <TextBlock Text="{Binding Title}"
+                   FontSize="24" FontWeight="SemiBold" Foreground="#1E293B" />
+        <TextBlock Text="Bu sayfa henüz hazırlanmadı."
+                   Foreground="#64748B" />
+    </StackPanel>
+</UserControl>
