@@ -1,0 +1,46 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SentinelAsset.App.ViewModels"
+             x:Class="SentinelAsset.App.Views.LoginView"
+             x:DataType="vm:LoginViewModel">
+
+    <Grid Background="#1E293B">
+        <Border Background="White" CornerRadius="8" Padding="32"
+                Width="380" VerticalAlignment="Center" HorizontalAlignment="Center">
+            <StackPanel Spacing="14">
+
+                <StackPanel Spacing="2" Margin="0,0,0,8">
+                    <TextBlock Text="SENTINEL ASSET" FontSize="20" FontWeight="Bold" Foreground="#1E293B" />
+                    <TextBlock Text="Teknik Ekipman &amp; Zimmet Yönetimi" FontSize="12" Foreground="#64748B" />
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Kullanıcı adı" FontSize="12" Foreground="#475569" />
+                    <TextBox Text="{Binding Username}">
+                        <TextBox.KeyBindings>
+                            <KeyBinding Gesture="Enter" Command="{Binding LoginCommand}" />
+                        </TextBox.KeyBindings>
+                    </TextBox>
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Şifre" FontSize="12" Foreground="#475569" />
+                    <TextBox Text="{Binding Password}" PasswordChar="•">
+                        <TextBox.KeyBindings>
+                            <KeyBinding Gesture="Enter" Command="{Binding LoginCommand}" />
+                        </TextBox.KeyBindings>
+                    </TextBox>
+                </StackPanel>
+
+                <!-- Hata mesajı: sadece doluysa görünür -->
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="#B91C1C" FontSize="12"
+                           TextWrapping="Wrap"
+                           IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                <Button Classes="primary" Content="Giriş Yap" Command="{Binding LoginCommand}"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                        Padding="0,10" Margin="0,6,0,0" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,9 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SentinelAsset.App.ViewModels"
+             x:Class="SentinelAsset.App.Views.PersonnelPageView"
+             x:DataType="vm:PersonnelPageViewModel">
+
+    <ContentControl Content="{Binding Current}" />
+
+</UserControl>

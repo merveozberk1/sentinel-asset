@@ -1,0 +1,68 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SentinelAsset.App.ViewModels"
+             x:Class="SentinelAsset.App.Views.DashboardView"
+             x:DataType="vm:DashboardViewModel">
+
+    <ScrollViewer>
+        <StackPanel Margin="32" Spacing="24">
+
+            <StackPanel Spacing="4">
+                <TextBlock Text="Dashboard" FontSize="24" FontWeight="SemiBold" Foreground="#1E293B" />
+                <TextBlock Text="Ekipman envanterinin genel durumu" Foreground="#64748B" />
+            </StackPanel>
+
+            <!-- Sayı kartları -->
+            <ItemsControl ItemsSource="{Binding Cards}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Rows="1" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:StatCard">
+                        <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1"
+                                CornerRadius="6" Padding="18,16" Margin="0,0,12,0">
+                            <StackPanel Spacing="8">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Ellipse Width="8" Height="8" Fill="{Binding Accent}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding Label}" FontSize="12" Foreground="#64748B" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding Value}" FontSize="30" FontWeight="SemiBold" Foreground="#1E293B" />
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Son işlemler -->
+            <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6">
+                <StackPanel>
+                    <TextBlock Text="Son İşlemler" FontSize="15" FontWeight="SemiBold" Foreground="#1E293B"
+                               Margin="20,16,20,12" />
+
+                    <TextBlock Text="Henüz işlem yok." Foreground="#94A3B8" Margin="20,0,20,20"
+                               IsVisible="{Binding HasNoActivity}" />
+
+                    <ItemsControl ItemsSource="{Binding RecentActivities}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ActivityItem">
+                                <Border BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="20,12">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" Foreground="#1E293B" />
+                                            <TextBlock Text="{Binding Detail}" FontSize="12" Foreground="#64748B" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Text="{Binding DateText}" FontSize="12"
+                                                   Foreground="#94A3B8" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

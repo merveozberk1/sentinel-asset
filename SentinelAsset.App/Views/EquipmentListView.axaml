@@ -1,0 +1,132 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SentinelAsset.App.ViewModels"
+             x:Class="SentinelAsset.App.Views.EquipmentListView"
+             x:DataType="vm:EquipmentListViewModel">
+
+    <DockPanel Margin="32">
+
+        <!-- Üst kısım: başlık + arama/filtreler -->
+        <StackPanel DockPanel.Dock="Top" Spacing="16" Margin="0,0,0,16">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Ekipmanlar" FontSize="24" FontWeight="SemiBold" Foreground="#1E293B" />
+                    <TextBlock Text="{Binding CountText}" Foreground="#64748B" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="primary" Content="+ Yeni Ekipman"
+                        Command="{Binding NewCommand}" Padding="18,9" VerticalAlignment="Center" />
+            </Grid>
+
+            <!-- Silme onayı: sadece bir satırda "Sil"e basılınca görünür -->
+            <Border Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1" CornerRadius="6" Padding="16,12"
+                    IsVisible="{Binding PendingDelete, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock VerticalAlignment="Center" Foreground="#991B1B" TextWrapping="Wrap">
+                        <Run Text="{Binding PendingDelete.Code}" FontWeight="SemiBold" />
+                        <Run Text="kodlu ekipman silinsin mi? Bu işlem geri alınamaz." />
+                    </TextBlock>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                        <Button Classes="danger-solid" Content="Evet, sil" Command="{Binding ConfirmDeleteCommand}" Padding="14,6" />
+                        <Button Classes="secondary" Content="Vazgeç" Command="{Binding CancelDeleteCommand}" Padding="14,6" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Bilgi / uyarı mesajı -->
+            <Border Background="#FFFBEB" BorderBrush="#FDE68A" BorderThickness="1" CornerRadius="6" Padding="16,12"
+                    IsVisible="{Binding MessageText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <TextBlock Text="{Binding MessageText}" Foreground="#92400E" TextWrapping="Wrap" />
+            </Border>
+
+            <Grid ColumnDefinitions="*,200,170" ColumnSpacing="10">
+                <TextBox Grid.Column="0" Text="{Binding SearchText}"
+                         PlaceholderText="Ara: kod, ad, marka, model, seri no" />
+                <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
+                          ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:CategoryOption">
+                            <TextBlock Text="{Binding Name}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <ComboBox Grid.Column="2" HorizontalAlignment="Stretch"
+                          ItemsSource="{Binding Statuses}" SelectedItem="{Binding SelectedStatus}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:StatusOption">
+                            <TextBlock Text="{Binding Text}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </Grid>
+        </StackPanel>
+
+        <!-- Tablo -->
+        <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                <StackPanel MinWidth="1150">
+
+                    <!-- Tablo başlığı -->
+                    <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="16,10">
+                        <Grid ColumnDefinitions="80,*,110,100,140,100,140,90,80,130" ColumnSpacing="12">
+                            <TextBlock Grid.Column="0" Text="Kod" Classes="th" />
+                            <TextBlock Grid.Column="1" Text="Ekipman" Classes="th" />
+                            <TextBlock Grid.Column="2" Text="Kategori" Classes="th" />
+                            <TextBlock Grid.Column="3" Text="Marka" Classes="th" />
+                            <TextBlock Grid.Column="4" Text="Model" Classes="th" />
+                            <TextBlock Grid.Column="5" Text="Seri No" Classes="th" />
+                            <TextBlock Grid.Column="6" Text="Kimde" Classes="th" />
+                            <TextBlock Grid.Column="7" Text="Durum" Classes="th" />
+                            <TextBlock Grid.Column="8" Text="Kritiklik" Classes="th" />
+                            <TextBlock Grid.Column="9" Text="İşlem" Classes="th" />
+                        </Grid>
+                    </Border>
+
+                    <TextBlock Text="Bu filtreye uyan ekipman bulunamadı." Foreground="#94A3B8" Margin="16"
+                               IsVisible="{Binding !Rows.Count}" />
+
+                    <!-- Satırlar -->
+                    <ItemsControl ItemsSource="{Binding Rows}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:EquipmentRow">
+                                <Border BorderBrush="#F1F5F9" BorderThickness="0,0,0,1" Padding="16,11">
+                                    <Grid ColumnDefinitions="80,*,110,100,140,100,140,90,80,130" ColumnSpacing="12">
+                                        <TextBlock Grid.Column="0" Text="{Binding Code}" FontWeight="SemiBold" Foreground="#1E293B" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Name}" Foreground="#1E293B" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="2" Text="{Binding Category}" Foreground="#475569" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="3" Text="{Binding Brand}" Foreground="#475569" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="4" Text="{Binding Model}" Foreground="#475569" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="5" Text="{Binding SerialNumber}" Foreground="#475569" />
+                                        <TextBlock Grid.Column="6" Text="{Binding Holder}" Foreground="#475569" TextTrimming="CharacterEllipsis" />
+                                        <Border Grid.Column="7" HorizontalAlignment="Left" CornerRadius="10" Padding="9,2"
+                                                Background="{Binding StatusBackground}">
+                                            <TextBlock Text="{Binding StatusText}" FontSize="12"
+                                                       Foreground="{Binding StatusForeground}" />
+                                        </Border>
+                                        <TextBlock Grid.Column="8" Text="{Binding Criticality}" Foreground="#475569" />
+                                        <StackPanel Grid.Column="9" Orientation="Horizontal" Spacing="2" Margin="-8,-3,0,-3">
+                                            <Button Classes="link" Content="Düzenle" CommandParameter="{Binding}"
+                                                    Command="{Binding $parent[UserControl].((vm:EquipmentListViewModel)DataContext).EditCommand}" />
+                                            <Button Classes="danger" Content="Sil" CommandParameter="{Binding}"
+                                                    Command="{Binding $parent[UserControl].((vm:EquipmentListViewModel)DataContext).DeleteCommand}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+    </DockPanel>
+
+    <UserControl.Styles>
+        <!-- Tablo başlığı yazı stili -->
+        <Style Selector="TextBlock.th">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#64748B" />
+        </Style>
+    </UserControl.Styles>
+</UserControl>

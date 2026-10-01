@@ -10,7 +10,12 @@ public class Personnel
     public string FirstName { get; set; } = "";
     public string LastName { get; set; } = "";
     public string Department { get; set; } = "";
-    public string? Phone { get; set; }                 // ? = boş olabilir
+
+    public bool IsTurkishCitizen { get; set; } = true; // true: IdentityNumber T.C. kimlik no, false: pasaport no
+    public string? IdentityNumber { get; set; }
+
+    public string? PhoneCountryCode { get; set; }      // Örn: +90
+    public string? Phone { get; set; }                 // Ülke kodsuz numara (532...). ? = boş olabilir
     public string? Email { get; set; }
     public bool IsActive { get; set; } = true;
 

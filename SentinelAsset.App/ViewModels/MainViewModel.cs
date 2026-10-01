@@ -1,39 +1,28 @@
-using System.Collections.Generic;
 using CommunityToolkit.Mvvm.ComponentModel;
+using SentinelAsset.App.Models;
 
 namespace SentinelAsset.App.ViewModels;
 
+// Uygulamanın en üstü: şu an hangi ekranın açık olduğunu tutar (Login veya ana ekran).
 public partial class MainViewModel : ViewModelBase
 {
-    // Sol menüdeki sayfalar. Şimdilik hepsi geçici sayfa, ilerleyen günlerde gerçekleriyle değişecek.
-    public List<NavItem> MenuItems { get; } = new()
-    {
-        new NavItem("Dashboard",         () => new PlaceholderPageViewModel("Dashboard")),
-        new NavItem("Ekipmanlar",        () => new PlaceholderPageViewModel("Ekipmanlar")),
-        new NavItem("Personeller",       () => new PlaceholderPageViewModel("Personeller")),
-        new NavItem("Zimmet İşlemleri",  () => new PlaceholderPageViewModel("Zimmet İşlemleri")),
-        new NavItem("Bakım / Arıza",     () => new PlaceholderPageViewModel("Bakım / Arıza")),
-        new NavItem("Raporlar",          () => new PlaceholderPageViewModel("Raporlar")),
-        new NavItem("Ayarlar",           () => new PlaceholderPageViewModel("Ayarlar")),
-    };
-
-    // Menüde seçili satır.
     [ObservableProperty]
-    public partial NavItem? SelectedMenuItem { get; set; }
-
-    // Sağ tarafta gösterilen sayfa.
-    [ObservableProperty]
-    public partial ViewModelBase? CurrentPage { get; set; }
+    public partial ViewModelBase CurrentScreen { get; set; }
 
     public MainViewModel()
     {
-        // Uygulama açılınca ilk menü (Dashboard) seçili olsun.
-        SelectedMenuItem = MenuItems[0];
+        CurrentScreen = new LoginViewModel(OnLoginSuccess);
     }
 
-    // Seçili menü değişince otomatik çalışır (CommunityToolkit bunu bizim için bağlıyor).
-    partial void OnSelectedMenuItemChanged(NavItem? value)
+    // Giriş başarılı olunca ana ekrana geç.
+    private void OnLoginSuccess(User user)
     {
-        CurrentPage = value?.CreatePage();
+        CurrentScreen = new ShellViewModel(user, OnLogout);
+    }
+
+    // Çıkış yapılınca tekrar Login ekranına dön.
+    private void OnLogout()
+    {
+        CurrentScreen = new LoginViewModel(OnLoginSuccess);
     }
 }

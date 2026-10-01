@@ -24,7 +24,11 @@ public class AppDbContext : DbContext
     {
         b.Entity<User>().HasIndex(x => x.Username).IsUnique();
 
-        b.Entity<Personnel>().HasIndex(x => x.RegistrationNo).IsUnique();
+        b.Entity<Personnel>(p =>
+        {
+            p.HasIndex(x => x.RegistrationNo).IsUnique();
+            p.HasIndex(x => x.IdentityNumber).IsUnique();   // Boş (NULL) olanlar birbiriyle çakışmaz
+        });
 
         b.Entity<EquipmentCategory>().HasIndex(x => x.Name).IsUnique();
 

@@ -186,7 +186,13 @@ namespace SentinelAsset.App.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("IdentityNumber")
+                        .HasColumnType("text");
+
                     b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsTurkishCitizen")
                         .HasColumnType("boolean");
 
                     b.Property<string>("LastName")
@@ -196,11 +202,17 @@ namespace SentinelAsset.App.Migrations
                     b.Property<string>("Phone")
                         .HasColumnType("text");
 
+                    b.Property<string>("PhoneCountryCode")
+                        .HasColumnType("text");
+
                     b.Property<string>("RegistrationNo")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("IdentityNumber")
+                        .IsUnique();
 
                     b.HasIndex("RegistrationNo")
                         .IsUnique();
