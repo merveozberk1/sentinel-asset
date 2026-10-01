@@ -1,0 +1,148 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SentinelAsset.App.ViewModels"
+             x:Class="SentinelAsset.App.Views.ReportsView"
+             x:DataType="vm:ReportsViewModel">
+
+    <ScrollViewer>
+        <StackPanel Margin="32" Spacing="20">
+
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Raporlar" FontSize="24" FontWeight="SemiBold" Foreground="#1E293B" />
+                    <TextBlock Text="Her rapor doğrudan bir SQL sorgusundan gelir. Sorguyu görmek için &quot;SQL sorgusu&quot; satırını açın."
+                               Foreground="#64748B" TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button Classes="secondary" Content="Excel'e Aktar" Click="OnExportExcel" Padding="16,9" />
+                    <Button Classes="secondary" Content="PDF'e Aktar" Click="OnExportPdf" Padding="16,9" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Aktarma sonucu -->
+            <Border Background="#F0FDF4" BorderBrush="#BBF7D0" BorderThickness="1" CornerRadius="6" Padding="16,12"
+                    IsVisible="{Binding ExportSuccess, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <TextBlock Text="{Binding ExportSuccess}" Foreground="#166534" TextWrapping="Wrap" />
+            </Border>
+            <Border Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1" CornerRadius="6" Padding="16,12"
+                    IsVisible="{Binding ExportError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <TextBlock Text="{Binding ExportError}" Foreground="#991B1B" TextWrapping="Wrap" />
+            </Border>
+
+            <!-- İki sütunlu raporlar -->
+            <ItemsControl ItemsSource="{Binding Sections}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ReportSection">
+                        <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6"
+                                Width="460" Margin="0,0,16,16">
+                            <StackPanel>
+                                <StackPanel Spacing="3" Margin="20,16,20,12">
+                                    <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" Foreground="#1E293B" />
+                                    <TextBlock Text="{Binding Description}" FontSize="12" Foreground="#64748B" TextWrapping="Wrap" />
+                                </StackPanel>
+
+                                <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,1,0,1" Padding="20,8">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Text="{Binding LabelHeader}" Classes="th" />
+                                        <TextBlock Grid.Column="1" Text="{Binding ValueHeader}" Classes="th" />
+                                    </Grid>
+                                </Border>
+
+                                <TextBlock Text="Kayıt yok." Foreground="#94A3B8" Margin="20,12"
+                                           IsVisible="{Binding IsEmpty}" />
+
+                                <ItemsControl ItemsSource="{Binding Rows}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:ReportItem">
+                                            <Border BorderBrush="#F1F5F9" BorderThickness="0,0,0,1" Padding="20,9">
+                                                <Grid ColumnDefinitions="*,Auto">
+                                                    <TextBlock Grid.Column="0" Text="{Binding Label}" Foreground="#1E293B"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding Value}" FontWeight="SemiBold"
+                                                               Foreground="#1E293B" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <Expander Header="SQL sorgusu" Margin="12,6,12,8" FontSize="12">
+                                    <Border Background="#F1F5F9" CornerRadius="4" Padding="12">
+                                        <TextBlock Text="{Binding Sql}" FontFamily="Menlo,Consolas,monospace" FontSize="11"
+                                                   Foreground="#334155" TextWrapping="Wrap" />
+                                    </Border>
+                                </Expander>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Bakımda ve arızalı ekipmanlar -->
+            <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6">
+                <StackPanel>
+                    <StackPanel Spacing="3" Margin="20,16,20,12">
+                        <TextBlock Text="{Binding FaultTitle}" FontSize="15" FontWeight="SemiBold" Foreground="#1E293B" />
+                        <TextBlock Text="Tamamlanmamış bakım ve arıza kayıtları (JOIN + WHERE)." FontSize="12" Foreground="#64748B" />
+                    </StackPanel>
+
+                    <TextBlock Text="Açık bakım veya arıza kaydı yok." Foreground="#94A3B8" Margin="20,0,20,16"
+                               IsVisible="{Binding HasNoFault}" />
+
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <StackPanel MinWidth="800" IsVisible="{Binding !HasNoFault}">
+                            <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,1,0,1" Padding="20,8">
+                                <Grid ColumnDefinitions="80,180,100,70,*,100" ColumnSpacing="12">
+                                    <TextBlock Grid.Column="0" Text="Kod" Classes="th" />
+                                    <TextBlock Grid.Column="1" Text="Ekipman" Classes="th" />
+                                    <TextBlock Grid.Column="2" Text="Durum" Classes="th" />
+                                    <TextBlock Grid.Column="3" Text="Tür" Classes="th" />
+                                    <TextBlock Grid.Column="4" Text="Açıklama" Classes="th" />
+                                    <TextBlock Grid.Column="5" Text="Tarih" Classes="th" />
+                                </Grid>
+                            </Border>
+
+                            <ItemsControl ItemsSource="{Binding FaultRows}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:FaultRow">
+                                        <Border BorderBrush="#F1F5F9" BorderThickness="0,0,0,1" Padding="20,10">
+                                            <Grid ColumnDefinitions="80,180,100,70,*,100" ColumnSpacing="12">
+                                                <TextBlock Grid.Column="0" Text="{Binding Code}" FontWeight="SemiBold" Foreground="#1E293B" />
+                                                <TextBlock Grid.Column="1" Text="{Binding Name}" Foreground="#1E293B" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Grid.Column="2" Text="{Binding EquipmentStatus}" Foreground="#475569" />
+                                                <TextBlock Grid.Column="3" Text="{Binding RecordType}" Foreground="#475569" />
+                                                <TextBlock Grid.Column="4" Text="{Binding Description}" Foreground="#475569" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Grid.Column="5" Text="{Binding DateText}" Foreground="#475569" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <Expander Header="SQL sorgusu" Margin="12,6,12,8" FontSize="12">
+                        <Border Background="#F1F5F9" CornerRadius="4" Padding="12">
+                            <TextBlock x:Name="FaultSqlText" FontFamily="Menlo,Consolas,monospace" FontSize="11"
+                                       Foreground="#334155" TextWrapping="Wrap" />
+                        </Border>
+                    </Expander>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.th">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#64748B" />
+        </Style>
+    </UserControl.Styles>
+</UserControl>

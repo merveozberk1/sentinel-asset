@@ -19,9 +19,9 @@ public partial class ShellViewModel : ViewModelBase
         new NavItem("Dashboard",         () => new DashboardViewModel()),
         new NavItem("Ekipmanlar",        () => new EquipmentPageViewModel()),
         new NavItem("Personeller",       () => new PersonnelPageViewModel()),
-        new NavItem("Zimmet İşlemleri",  () => new PlaceholderPageViewModel("Zimmet İşlemleri")),
-        new NavItem("Bakım / Arıza",     () => new PlaceholderPageViewModel("Bakım / Arıza")),
-        new NavItem("Raporlar",          () => new PlaceholderPageViewModel("Raporlar")),
+        new NavItem("Zimmet İşlemleri",  () => new AssignmentsViewModel()),
+        new NavItem("Bakım / Arıza",     () => new MaintenanceViewModel()),
+        new NavItem("Raporlar",          () => new ReportsViewModel()),
         new NavItem("Ayarlar",           () => new PlaceholderPageViewModel("Ayarlar")),
     };
 
