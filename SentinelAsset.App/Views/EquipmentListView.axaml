@@ -38,6 +38,25 @@
                 <TextBlock Text="{Binding MessageText}" Foreground="#92400E" TextWrapping="Wrap" />
             </Border>
 
+            <!-- QR panel: sadece bir satırda "QR"a basılınca görünür -->
+            <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="20"
+                    IsVisible="{Binding QrRow, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="24">
+                    <Border Grid.Column="0" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" Padding="8">
+                        <Image Source="{Binding QrImage}" Width="180" Height="180" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding QrRow.Code}" FontSize="22" FontWeight="SemiBold" Foreground="#1E293B" />
+                        <TextBlock Text="{Binding QrRow.Name}" Foreground="#475569" />
+                        <TextBlock Text="Bu QR kod ekipmanın benzersiz kodunu içerir." FontSize="12" Foreground="#94A3B8" />
+                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,10,0,0">
+                            <Button Classes="primary" Content="PNG olarak kaydet" Click="OnSaveQr" Padding="16,8" />
+                            <Button Classes="secondary" Content="Kapat" Command="{Binding CloseQrCommand}" Padding="16,8" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
             <Grid ColumnDefinitions="*,200,170" ColumnSpacing="10">
                 <TextBox Grid.Column="0" Text="{Binding SearchText}"
                          PlaceholderText="Ara: kod, ad, marka, model, seri no" />
@@ -63,11 +82,11 @@
         <!-- Tablo -->
         <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6">
             <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-                <StackPanel MinWidth="1150">
+                <StackPanel MinWidth="1200">
 
                     <!-- Tablo başlığı -->
                     <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="16,10">
-                        <Grid ColumnDefinitions="80,*,110,100,140,100,140,90,80,130" ColumnSpacing="12">
+                        <Grid ColumnDefinitions="80,*,110,100,140,100,140,90,80,175" ColumnSpacing="12">
                             <TextBlock Grid.Column="0" Text="Kod" Classes="th" />
                             <TextBlock Grid.Column="1" Text="Ekipman" Classes="th" />
                             <TextBlock Grid.Column="2" Text="Kategori" Classes="th" />
@@ -89,7 +108,7 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:EquipmentRow">
                                 <Border BorderBrush="#F1F5F9" BorderThickness="0,0,0,1" Padding="16,11">
-                                    <Grid ColumnDefinitions="80,*,110,100,140,100,140,90,80,130" ColumnSpacing="12">
+                                    <Grid ColumnDefinitions="80,*,110,100,140,100,140,90,80,175" ColumnSpacing="12">
                                         <TextBlock Grid.Column="0" Text="{Binding Code}" FontWeight="SemiBold" Foreground="#1E293B" />
                                         <TextBlock Grid.Column="1" Text="{Binding Name}" Foreground="#1E293B" TextTrimming="CharacterEllipsis" />
                                         <TextBlock Grid.Column="2" Text="{Binding Category}" Foreground="#475569" TextTrimming="CharacterEllipsis" />
@@ -104,6 +123,8 @@
                                         </Border>
                                         <TextBlock Grid.Column="8" Text="{Binding Criticality}" Foreground="#475569" />
                                         <StackPanel Grid.Column="9" Orientation="Horizontal" Spacing="2" Margin="-8,-3,0,-3">
+                                            <Button Classes="link" Content="QR" CommandParameter="{Binding}"
+                                                    Command="{Binding $parent[UserControl].((vm:EquipmentListViewModel)DataContext).ShowQrCommand}" />
                                             <Button Classes="link" Content="Düzenle" CommandParameter="{Binding}"
                                                     Command="{Binding $parent[UserControl].((vm:EquipmentListViewModel)DataContext).EditCommand}" />
                                             <Button Classes="danger" Content="Sil" CommandParameter="{Binding}"

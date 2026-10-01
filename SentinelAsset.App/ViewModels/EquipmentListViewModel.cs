@@ -1,12 +1,15 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.EntityFrameworkCore;
 using SentinelAsset.App.Data;
 using SentinelAsset.App.Models;
+using SentinelAsset.App.Services;
 
 namespace SentinelAsset.App.ViewModels;
 
@@ -71,6 +74,16 @@ public partial class EquipmentListViewModel : ViewModelBase
     [ObservableProperty]
     public partial string MessageText { get; set; } = "";
 
+    // QR panelinde gösterilen ekipman ve görseli (boşsa panel görünmez)
+    [ObservableProperty]
+    public partial EquipmentRow? QrRow { get; set; }
+
+    [ObservableProperty]
+    public partial Bitmap? QrImage { get; set; }
+
+    // PNG olarak kaydederken kullanılan ham görsel verisi
+    public byte[]? QrPngBytes { get; private set; }
+
     public EquipmentListViewModel(Action onNew, Action<int> onEdit)
     {
         _onNew = onNew;
@@ -104,6 +117,26 @@ public partial class EquipmentListViewModel : ViewModelBase
 
     [RelayCommand]
     private void Edit(EquipmentRow row) => _onEdit(row.Id);
+
+    // "QR" butonu: ekipman kodundan QR üretir ve paneli açar.
+    [RelayCommand]
+    private void ShowQr(EquipmentRow row)
+    {
+        PendingDelete = null;
+        MessageText = "";
+
+        QrPngBytes = QrService.CreatePng(row.Code);
+        QrImage = new Bitmap(new MemoryStream(QrPngBytes));
+        QrRow = row;
+    }
+
+    [RelayCommand]
+    private void CloseQr()
+    {
+        QrRow = null;
+        QrImage = null;
+        QrPngBytes = null;
+    }
 
     // "Sil" butonu: hemen silmez, önce onay ister.
     [RelayCommand]
