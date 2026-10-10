@@ -13,17 +13,8 @@ public partial class ShellViewModel : ViewModelBase
 
     public User CurrentUser { get; }
 
-    // Sol menüdeki sayfalar. Şimdilik hepsi geçici sayfa, ilerleyen günlerde gerçekleriyle değişecek.
-    public List<NavItem> MenuItems { get; } = new()
-    {
-        new NavItem("Dashboard",         () => new DashboardViewModel()),
-        new NavItem("Ekipmanlar",        () => new EquipmentPageViewModel()),
-        new NavItem("Personeller",       () => new PersonnelPageViewModel()),
-        new NavItem("Zimmet İşlemleri",  () => new AssignmentsViewModel()),
-        new NavItem("Bakım / Arıza",     () => new MaintenanceViewModel()),
-        new NavItem("Raporlar",          () => new ReportsViewModel()),
-        new NavItem("Ayarlar",           () => new PlaceholderPageViewModel("Ayarlar")),
-    };
+    // Sol menüdeki sayfalar. Constructor içinde oluşturulur, çünkü Ayarlar sayfası giriş yapan kullanıcıyı bilmeli.
+    public List<NavItem> MenuItems { get; }
 
     // Menüde seçili satır.
     [ObservableProperty]
@@ -37,6 +28,17 @@ public partial class ShellViewModel : ViewModelBase
     {
         CurrentUser = currentUser;
         _onLogout = onLogout;
+
+        MenuItems = new List<NavItem>
+        {
+            new("Dashboard",         () => new DashboardViewModel()),
+            new("Ekipmanlar",        () => new EquipmentPageViewModel()),
+            new("Personeller",       () => new PersonnelPageViewModel()),
+            new("Zimmet İşlemleri",  () => new AssignmentsViewModel()),
+            new("Bakım / Arıza",     () => new MaintenanceViewModel()),
+            new("Raporlar",          () => new ReportsViewModel()),
+            new("Ayarlar",           () => new SettingsViewModel(CurrentUser)),
+        };
 
         // Açılınca ilk menü (Dashboard) seçili olsun.
         SelectedMenuItem = MenuItems[0];

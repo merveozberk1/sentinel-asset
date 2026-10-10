@@ -20,22 +20,9 @@ public record EquipmentRow(
 {
     public string StatusText => EnumText.Of(Status);
 
-    // Durum etiketinin renkleri (açık zemin + koyu yazı)
-    public IBrush StatusBackground => Brush.Parse(Status switch
-    {
-        EquipmentStatus.Zimmetli => "#DBEAFE",
-        EquipmentStatus.Depoda   => "#DCFCE7",
-        EquipmentStatus.Bakimda  => "#FEF3C7",
-        _                        => "#FEE2E2",
-    });
-
-    public IBrush StatusForeground => Brush.Parse(Status switch
-    {
-        EquipmentStatus.Zimmetli => "#1D4ED8",
-        EquipmentStatus.Depoda   => "#15803D",
-        EquipmentStatus.Bakimda  => "#B45309",
-        _                        => "#B91C1C",
-    });
+    // Durum etiketinin renkleri (liste ve ekipman kartı aynı renkleri kullanır)
+    public IBrush StatusBackground => StatusStyle.Background(Status);
+    public IBrush StatusForeground => StatusStyle.Foreground(Status);
 }
 
 // Filtre kutularındaki seçenekler. Id/Value null ise "Tümü" demek.
@@ -47,6 +34,7 @@ public partial class EquipmentListViewModel : ViewModelBase
     private readonly bool _ready;
     private readonly Action _onNew;
     private readonly Action<int> _onEdit;
+    private readonly Action<int> _onDetail;
 
     public List<CategoryOption> Categories { get; }
     public List<StatusOption> Statuses { get; }
@@ -74,6 +62,10 @@ public partial class EquipmentListViewModel : ViewModelBase
     [ObservableProperty]
     public partial string MessageText { get; set; } = "";
 
+    // "Kod ile bul" kutusu: kodu yazıp Enter'a basınca (veya QR okuyucu yazınca) ekipman kartı açılır
+    [ObservableProperty]
+    public partial string FindCode { get; set; } = "";
+
     // QR panelinde gösterilen ekipman ve görseli (boşsa panel görünmez)
     [ObservableProperty]
     public partial EquipmentRow? QrRow { get; set; }
@@ -84,10 +76,11 @@ public partial class EquipmentListViewModel : ViewModelBase
     // PNG olarak kaydederken kullanılan ham görsel verisi
     public byte[]? QrPngBytes { get; private set; }
 
-    public EquipmentListViewModel(Action onNew, Action<int> onEdit)
+    public EquipmentListViewModel(Action onNew, Action<int> onEdit, Action<int> onDetail)
     {
         _onNew = onNew;
         _onEdit = onEdit;
+        _onDetail = onDetail;
 
         using (var db = new AppDbContext())
         {
@@ -117,6 +110,34 @@ public partial class EquipmentListViewModel : ViewModelBase
 
     [RelayCommand]
     private void Edit(EquipmentRow row) => _onEdit(row.Id);
+
+    [RelayCommand]
+    private void Detail(EquipmentRow row) => _onDetail(row.Id);
+
+    // Kodu tam eşleşen ekipmanın kartını açar. QR okuyucu da kodu bu kutuya yazıp Enter'a basar.
+    [RelayCommand]
+    private void Find()
+    {
+        string code = FindCode.Trim();
+        if (code == "") return;
+
+        using var db = new AppDbContext();
+        // SQL karşılığı: SELECT "Id" FROM "Equipment" WHERE UPPER("Code") = UPPER(@code)
+        int? id = db.Equipment
+            .Where(e => e.Code.ToUpper() == code.ToUpper())
+            .Select(e => (int?)e.Id)
+            .FirstOrDefault();
+
+        if (id == null)
+        {
+            QrRow = null;
+            PendingDelete = null;
+            MessageText = $"\"{code}\" kodlu ekipman bulunamadı.";
+            return;
+        }
+
+        _onDetail(id.Value);
+    }
 
     // "QR" butonu: ekipman kodundan QR üretir ve paneli açar.
     [RelayCommand]

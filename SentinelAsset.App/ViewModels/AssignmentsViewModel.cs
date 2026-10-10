@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.EntityFrameworkCore;
 using SentinelAsset.App.Data;
 using SentinelAsset.App.Models;
+using SentinelAsset.App.Services;
 
 namespace SentinelAsset.App.ViewModels;
 
@@ -89,6 +90,7 @@ public partial class AssignmentsViewModel : ViewModelBase
     }
 
     // ---------------- ZİMMETLE ----------------
+    // Kurallar AssignmentService içinde. Burada sadece boş alan kontrolü ve ekranı güncelleme var.
     [RelayCommand]
     private void Assign()
     {
@@ -99,68 +101,18 @@ public partial class AssignmentsViewModel : ViewModelBase
         if (SelectedPerson == null)    { ErrorMessage = "Lütfen bir personel seçin."; return; }
         if (AssignDate == null)        { ErrorMessage = "Lütfen zimmet tarihini seçin."; return; }
 
-        DateTime date = AssignDate.Value.Date;
-        if (date > DateTime.Today)
-        {
-            ErrorMessage = "Zimmet tarihi gelecekte olamaz.";
-            return;
-        }
-
         try
         {
-            using var db = new AppDbContext();
+            var result = AssignmentService.Assign(SelectedEquipment.Id, SelectedPerson.Id, AssignDate.Value.Date, Note);
 
-            var equipment = db.Equipment.First(e => e.Id == SelectedEquipment.Id);
-            var person = db.Personnel.First(p => p.Id == SelectedPerson.Id);
-
-            // Kural 1: Ekipman şu an başka birine zimmetli mi?
-            var openAssignment = db.Assignments.Include(a => a.Personnel)
-                .FirstOrDefault(a => a.EquipmentId == equipment.Id && a.ReturnDate == null);
-            if (openAssignment != null)
+            if (!result.Ok)
             {
-                ErrorMessage = $"{equipment.Code} zaten {openAssignment.Personnel!.FirstName} {openAssignment.Personnel.LastName} üzerine zimmetli. Önce iade alınmalı.";
-                LoadChoices();
+                ErrorMessage = result.Message;
+                LoadChoices();   // Listeler eskimiş olabilir (başkası ekipmanı zimmetlemiş olabilir)
                 return;
             }
 
-            // Kural 2: Ekipman depoda olmalı (bakımda/arızalı ekipman verilemez)
-            if (equipment.Status != EquipmentStatus.Depoda)
-            {
-                ErrorMessage = $"{equipment.Code} şu an \"{EnumText.Of(equipment.Status)}\" durumda, zimmetlenemez.";
-                LoadChoices();
-                return;
-            }
-
-            // Kural 3: Personel aktif olmalı
-            if (!person.IsActive)
-            {
-                ErrorMessage = $"{person.FirstName} {person.LastName} Pasif durumda, zimmet verilemez.";
-                return;
-            }
-
-            // Kural 4: Tarih, ekipmanın son iade tarihinden önce olamaz (geçmiş üst üste binmesin)
-            DateTime? lastReturn = db.Assignments
-                .Where(a => a.EquipmentId == equipment.Id && a.ReturnDate != null)
-                .Max(a => a.ReturnDate);
-            if (lastReturn != null && date < lastReturn.Value.Date)
-            {
-                ErrorMessage = $"Zimmet tarihi, ekipmanın son iade tarihinden ({lastReturn.Value:dd.MM.yyyy}) önce olamaz.";
-                return;
-            }
-
-            // Zimmet kaydı oluştur (INSERT) ve ekipmanın durumunu güncelle (UPDATE).
-            // İkisi tek SaveChanges içinde: ya ikisi birden kaydolur ya hiçbiri.
-            db.Assignments.Add(new Assignment
-            {
-                EquipmentId = equipment.Id,
-                PersonnelId = person.Id,
-                AssignedDate = date,
-                Note = Note.Trim() == "" ? null : Note.Trim(),
-            });
-            equipment.Status = EquipmentStatus.Zimmetli;
-            db.SaveChanges();
-
-            SuccessMessage = $"{equipment.Code} → {person.FirstName} {person.LastName} üzerine zimmetlendi.";
+            SuccessMessage = result.Message;
 
             // Formu sıfırla, listeleri yenile
             SelectedEquipment = null;
@@ -193,47 +145,25 @@ public partial class AssignmentsViewModel : ViewModelBase
     private void ConfirmReturn()
     {
         if (PendingReturn == null) return;
-
         if (ReturnDateInput == null) { ErrorMessage = "Lütfen iade tarihini seçin."; return; }
-        DateTime date = ReturnDateInput.Value.Date;
-
-        if (date > DateTime.Today)
-        {
-            ErrorMessage = "İade tarihi gelecekte olamaz.";
-            return;
-        }
 
         try
         {
-            using var db = new AppDbContext();
+            var result = AssignmentService.Return(PendingReturn.Id, ReturnDateInput.Value.Date);
 
-            var assignment = db.Assignments.Include(a => a.Equipment)
-                .FirstOrDefault(a => a.Id == PendingReturn.Id);
-
-            if (assignment == null || assignment.ReturnDate != null)
+            if (!result.Ok)
             {
-                ErrorMessage = "Bu zimmet zaten iade alınmış.";
-                PendingReturn = null;
-                LoadRows();
+                ErrorMessage = result.Message;
+                if (!result.IsDateError)
+                {
+                    // Zimmet zaten iade alınmış: onay çubuğunu kapat, tabloyu yenile
+                    PendingReturn = null;
+                    LoadRows();
+                }
                 return;
             }
 
-            if (date < assignment.AssignedDate.Date)
-            {
-                ErrorMessage = $"İade tarihi, zimmet tarihinden ({assignment.AssignedDate:dd.MM.yyyy}) önce olamaz.";
-                return;
-            }
-
-            // Kaydı silmiyoruz, sadece ReturnDate dolduruyoruz (UPDATE). Böylece geçmiş korunuyor.
-            assignment.ReturnDate = date;
-
-            // Ekipman sadece "Zimmetli" ise Depoda olur. Bakımda/Arızalı ise durumu bozulmaz.
-            if (assignment.Equipment!.Status == EquipmentStatus.Zimmetli)
-                assignment.Equipment.Status = EquipmentStatus.Depoda;
-
-            db.SaveChanges();
-
-            SuccessMessage = $"{assignment.Equipment.Code} iade alındı ({date:dd.MM.yyyy}).";
+            SuccessMessage = result.Message;
             PendingReturn = null;
             LoadChoices();
             LoadRows();

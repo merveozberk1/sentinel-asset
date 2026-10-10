@@ -1,0 +1,181 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SentinelAsset.App.ViewModels"
+             x:Class="SentinelAsset.App.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+
+    <ScrollViewer>
+        <StackPanel Margin="32" Spacing="20" MaxWidth="820" HorizontalAlignment="Left">
+
+            <StackPanel Spacing="4">
+                <TextBlock Text="Ayarlar" FontSize="24" FontWeight="SemiBold" Foreground="#1E293B" />
+                <TextBlock Text="Hesap, ekipman kategorileri ve sistem bilgisi." Foreground="#64748B" />
+            </StackPanel>
+
+            <!-- ============ HESABIM ============ -->
+            <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="24">
+                <StackPanel Spacing="16">
+                    <TextBlock Text="Hesabım" FontSize="15" FontWeight="SemiBold" Foreground="#1E293B" />
+
+                    <WrapPanel>
+                        <StackPanel Spacing="3" Width="260" Margin="0,0,0,4">
+                            <TextBlock Text="Ad soyad" FontSize="12" Foreground="#64748B" />
+                            <TextBlock Text="{Binding FullName}" Foreground="#1E293B" />
+                        </StackPanel>
+                        <StackPanel Spacing="3" Width="200" Margin="0,0,0,4">
+                            <TextBlock Text="Kullanıcı adı" FontSize="12" Foreground="#64748B" />
+                            <TextBlock Text="{Binding Username}" Foreground="#1E293B" />
+                        </StackPanel>
+                    </WrapPanel>
+
+                    <Border Height="1" Background="#E2E8F0" />
+
+                    <TextBlock Text="Şifre değiştir" FontSize="13" FontWeight="SemiBold" Foreground="#334155" />
+
+                    <StackPanel Spacing="12" MaxWidth="380" HorizontalAlignment="Left">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Mevcut şifre" FontSize="12" Foreground="#475569" />
+                            <TextBox Text="{Binding CurrentPassword}" PasswordChar="•" />
+                        </StackPanel>
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Yeni şifre (en az 6 karakter)" FontSize="12" Foreground="#475569" />
+                            <TextBox Text="{Binding NewPassword}" PasswordChar="•" />
+                        </StackPanel>
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Yeni şifre (tekrar)" FontSize="12" Foreground="#475569" />
+                            <TextBox Text="{Binding NewPasswordRepeat}" PasswordChar="•">
+                                <TextBox.KeyBindings>
+                                    <KeyBinding Gesture="Enter" Command="{Binding ChangePasswordCommand}" />
+                                </TextBox.KeyBindings>
+                            </TextBox>
+                        </StackPanel>
+
+                        <TextBlock Text="{Binding PasswordError}" Foreground="#B91C1C" FontSize="12" TextWrapping="Wrap"
+                                   IsVisible="{Binding PasswordError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        <TextBlock Text="{Binding PasswordSuccess}" Foreground="#166534" FontSize="12" TextWrapping="Wrap"
+                                   IsVisible="{Binding PasswordSuccess, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                        <Button Classes="primary" Content="Şifreyi Değiştir" Command="{Binding ChangePasswordCommand}"
+                                Padding="22,9" HorizontalAlignment="Left" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- ============ KATEGORİLER ============ -->
+            <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6">
+                <StackPanel>
+                    <StackPanel Spacing="3" Margin="24,20,24,14">
+                        <TextBlock Text="Ekipman kategorileri" FontSize="15" FontWeight="SemiBold" Foreground="#1E293B" />
+                        <TextBlock Text="Ekipman eklerken seçilen kategoriler. Ekipmanı olan kategori silinemez."
+                                   FontSize="12" Foreground="#64748B" />
+                    </StackPanel>
+
+                    <!-- Yeni kategori ekle -->
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Margin="24,0,24,14">
+                        <TextBox Grid.Column="0" Text="{Binding NewCategoryName}" PlaceholderText="Yeni kategori adı">
+                            <TextBox.KeyBindings>
+                                <KeyBinding Gesture="Enter" Command="{Binding AddCategoryCommand}" />
+                            </TextBox.KeyBindings>
+                        </TextBox>
+                        <Button Grid.Column="1" Classes="primary" Content="Ekle" Command="{Binding AddCategoryCommand}"
+                                Padding="22,8" />
+                    </Grid>
+
+                    <!-- Mesajlar -->
+                    <Border Background="#F0FDF4" BorderBrush="#BBF7D0" BorderThickness="1" CornerRadius="6" Padding="14,10"
+                            Margin="24,0,24,14"
+                            IsVisible="{Binding CategorySuccess, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <TextBlock Text="{Binding CategorySuccess}" Foreground="#166534" TextWrapping="Wrap" />
+                    </Border>
+                    <Border Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1" CornerRadius="6" Padding="14,10"
+                            Margin="24,0,24,14"
+                            IsVisible="{Binding CategoryError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <TextBlock Text="{Binding CategoryError}" Foreground="#991B1B" TextWrapping="Wrap" />
+                    </Border>
+
+                    <!-- Silme onayı -->
+                    <Border Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1" CornerRadius="6" Padding="14,10"
+                            Margin="24,0,24,14"
+                            IsVisible="{Binding PendingDelete, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock VerticalAlignment="Center" Foreground="#991B1B" TextWrapping="Wrap">
+                                <Run Text="{Binding PendingDelete.Name}" FontWeight="SemiBold" />
+                                <Run Text="kategorisi silinsin mi?" />
+                            </TextBlock>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                                <Button Classes="danger-solid" Content="Evet, sil" Command="{Binding ConfirmDeleteCommand}" Padding="14,6" />
+                                <Button Classes="secondary" Content="Vazgeç" Command="{Binding CancelDeleteCommand}" Padding="14,6" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Kategori listesi -->
+                    <ItemsControl ItemsSource="{Binding Categories}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CategoryRow">
+                                <Border BorderBrush="#F1F5F9" BorderThickness="0,1,0,0" Padding="24,10">
+                                    <Grid ColumnDefinitions="*,120,70">
+                                        <TextBlock Grid.Column="0" Text="{Binding Name}" Foreground="#1E293B" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="{Binding CountText}" Foreground="#64748B"
+                                                   FontSize="12" VerticalAlignment="Center" />
+                                        <Button Grid.Column="2" Classes="danger" Content="Sil" HorizontalAlignment="Right"
+                                                CommandParameter="{Binding}"
+                                                Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).DeleteCategoryCommand}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- ============ SİSTEM BİLGİSİ ============ -->
+            <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="24">
+                <StackPanel Spacing="16">
+                    <TextBlock Text="Sistem bilgisi" FontSize="15" FontWeight="SemiBold" Foreground="#1E293B" />
+
+                    <WrapPanel>
+                        <StackPanel Spacing="3" Width="140" Margin="0,0,0,12">
+                            <TextBlock Text="Sürüm" FontSize="12" Foreground="#64748B" />
+                            <TextBlock Text="{Binding AppVersion}" Foreground="#1E293B" />
+                        </StackPanel>
+                        <StackPanel Spacing="3" Width="300" Margin="0,0,0,12">
+                            <TextBlock Text="Veritabanı" FontSize="12" Foreground="#64748B" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="{Binding DatabaseText}" Foreground="#1E293B" VerticalAlignment="Center" />
+                                <Border CornerRadius="10" Padding="9,2" Background="#DCFCE7"
+                                        IsVisible="{Binding DatabaseOk}">
+                                    <TextBlock Text="{Binding DatabaseStatus}" FontSize="12" Foreground="#15803D" />
+                                </Border>
+                                <Border CornerRadius="10" Padding="9,2" Background="#FEE2E2"
+                                        IsVisible="{Binding !DatabaseOk}">
+                                    <TextBlock Text="{Binding DatabaseStatus}" FontSize="12" Foreground="#B91C1C" />
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                    </WrapPanel>
+
+                    <StackPanel Spacing="3">
+                        <TextBlock Text="Kullanılan teknolojiler" FontSize="12" Foreground="#64748B" />
+                        <TextBlock Text="{Binding Technologies}" Foreground="#1E293B" TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <Border Height="1" Background="#E2E8F0" />
+
+                    <TextBlock Text="Kayıt sayıları" FontSize="13" FontWeight="SemiBold" Foreground="#334155" />
+                    <ItemsControl ItemsSource="{Binding Stats}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ReportItem">
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6" MaxWidth="360" HorizontalAlignment="Left">
+                                    <TextBlock Grid.Column="0" Text="{Binding Label}" Foreground="#475569" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Value}" FontWeight="SemiBold" Foreground="#1E293B" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

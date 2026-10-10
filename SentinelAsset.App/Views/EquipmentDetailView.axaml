@@ -1,0 +1,213 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SentinelAsset.App.ViewModels"
+             x:Class="SentinelAsset.App.Views.EquipmentDetailView"
+             x:DataType="vm:EquipmentDetailViewModel">
+
+    <ScrollViewer>
+        <StackPanel Margin="32" Spacing="20">
+
+            <Button Classes="link" Content="← Ekipmanlara dön" Command="{Binding BackCommand}"
+                    HorizontalAlignment="Left" Margin="-8,0,0,0" FontSize="13" />
+
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="4">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <TextBlock Text="{Binding Code}" FontSize="24" FontWeight="SemiBold" Foreground="#1E293B" />
+                        <Border CornerRadius="10" Padding="10,3" VerticalAlignment="Center"
+                                Background="{Binding StatusBackground}">
+                            <TextBlock Text="{Binding StatusText}" FontSize="12" Foreground="{Binding StatusForeground}" />
+                        </Border>
+                    </StackPanel>
+                    <TextBlock Text="{Binding Name}" FontSize="15" Foreground="#334155" />
+                    <TextBlock Text="{Binding Subtitle}" Foreground="#64748B" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="secondary" Content="Düzenle" Command="{Binding EditCommand}"
+                        Padding="18,9" VerticalAlignment="Center" />
+            </Grid>
+
+            <!-- Başarı / hata mesajları -->
+            <Border Background="#F0FDF4" BorderBrush="#BBF7D0" BorderThickness="1" CornerRadius="6" Padding="16,12"
+                    IsVisible="{Binding SuccessMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <TextBlock Text="{Binding SuccessMessage}" Foreground="#166534" TextWrapping="Wrap" />
+            </Border>
+            <Border Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1" CornerRadius="6" Padding="16,12"
+                    IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="#991B1B" TextWrapping="Wrap" />
+            </Border>
+
+            <!-- Bilgi kartı + QR -->
+            <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="24">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24">
+                    <WrapPanel Grid.Column="0" Orientation="Horizontal">
+                        <StackPanel Spacing="3" Width="230" Margin="0,0,0,16">
+                            <TextBlock Text="Şu an kimde" FontSize="12" Foreground="#64748B" />
+                            <TextBlock Text="{Binding HolderText}" Foreground="#1E293B" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Spacing="3" Width="170" Margin="0,0,0,16">
+                            <TextBlock Text="Seri numarası" FontSize="12" Foreground="#64748B" />
+                            <TextBlock Text="{Binding SerialNumber}" Foreground="#1E293B" />
+                        </StackPanel>
+                        <StackPanel Spacing="3" Width="140" Margin="0,0,0,16">
+                            <TextBlock Text="Kritiklik" FontSize="12" Foreground="#64748B" />
+                            <TextBlock Text="{Binding CriticalityText}" Foreground="#1E293B" />
+                        </StackPanel>
+                        <StackPanel Spacing="3" Width="140" Margin="0,0,0,16">
+                            <TextBlock Text="Sisteme eklenme" FontSize="12" Foreground="#64748B" />
+                            <TextBlock Text="{Binding CreatedText}" Foreground="#1E293B" />
+                        </StackPanel>
+                    </WrapPanel>
+                    <StackPanel Grid.Column="1" Spacing="6" HorizontalAlignment="Center">
+                        <Border BorderBrush="#E2E8F0" BorderThickness="1" Padding="6">
+                            <Image Source="{Binding QrImage}" Width="130" Height="130" />
+                        </Border>
+                        <TextBlock Text="{Binding Code}" FontSize="11" Foreground="#94A3B8" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Hızlı işlem: İade Al (üzerinde zimmet varsa) -->
+            <Border Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="6" Padding="20"
+                    IsVisible="{Binding CanReturn}">
+                <Grid ColumnDefinitions="*,200,Auto" ColumnSpacing="16">
+                    <StackPanel Spacing="3" VerticalAlignment="Center">
+                        <TextBlock Text="İade Al" FontSize="15" FontWeight="SemiBold" Foreground="#1E3A8A" />
+                        <TextBlock Text="{Binding HolderText}" FontSize="12" Foreground="#1E40AF" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock Text="İade tarihi" FontSize="11" Foreground="#475569" />
+                        <DatePicker SelectedDate="{Binding ActionDate}" HorizontalAlignment="Stretch" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Classes="primary" Content="İade Al" Command="{Binding ReturnEquipmentCommand}"
+                            Padding="22,9" VerticalAlignment="Bottom" />
+                </Grid>
+            </Border>
+
+            <!-- Hızlı işlem: Zimmetle (depodaysa) -->
+            <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="20"
+                    IsVisible="{Binding CanAssign}">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="Zimmetle" FontSize="15" FontWeight="SemiBold" Foreground="#1E293B" />
+                    <Grid ColumnDefinitions="*,200" ColumnSpacing="16">
+                        <StackPanel Grid.Column="0" Spacing="4">
+                            <TextBlock Text="Personel (sadece aktifler)" FontSize="12" Foreground="#475569" />
+                            <ComboBox HorizontalAlignment="Stretch" PlaceholderText="Personel seçin"
+                                      ItemsSource="{Binding ActivePersonnel}" SelectedItem="{Binding SelectedPerson}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:PersonChoice">
+                                        <TextBlock Text="{Binding Display}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="4">
+                            <TextBlock Text="Zimmet tarihi" FontSize="12" Foreground="#475569" />
+                            <DatePicker SelectedDate="{Binding ActionDate}" HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                        <StackPanel Grid.Column="0" Spacing="4">
+                            <TextBlock Text="Açıklama (isteğe bağlı)" FontSize="12" Foreground="#475569" />
+                            <TextBox Text="{Binding Note}" PlaceholderText="Örn: Saha çalışması için verildi" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="primary" Content="Zimmetle" Command="{Binding AssignEquipmentCommand}"
+                                Padding="26,9" VerticalAlignment="Bottom" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Hiçbir işlem yapılamıyorsa bilgi -->
+            <Border Background="#FFFBEB" BorderBrush="#FDE68A" BorderThickness="1" CornerRadius="6" Padding="16,12"
+                    IsVisible="{Binding NoAction}">
+                <TextBlock Text="{Binding NoActionText}" Foreground="#92400E" TextWrapping="Wrap" />
+            </Border>
+
+            <!-- Zimmet geçmişi -->
+            <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6">
+                <StackPanel>
+                    <TextBlock Text="Zimmet geçmişi" FontSize="15" FontWeight="SemiBold" Foreground="#1E293B"
+                               Margin="20,16,20,12" />
+
+                    <TextBlock Text="Bu ekipman hiç zimmetlenmemiş." Foreground="#94A3B8" Margin="20,0,20,20"
+                               IsVisible="{Binding HasNoHistory}" />
+
+                    <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,1,0,1" Padding="20,9"
+                            IsVisible="{Binding !HasNoHistory}">
+                        <Grid ColumnDefinitions="*,110,120,*" ColumnSpacing="12">
+                            <TextBlock Grid.Column="0" Text="Personel" Classes="th" />
+                            <TextBlock Grid.Column="1" Text="Zimmet tarihi" Classes="th" />
+                            <TextBlock Grid.Column="2" Text="İade tarihi" Classes="th" />
+                            <TextBlock Grid.Column="3" Text="Açıklama" Classes="th" />
+                        </Grid>
+                    </Border>
+
+                    <ItemsControl ItemsSource="{Binding History}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:EquipmentHistoryRow">
+                                <Border BorderBrush="#F1F5F9" BorderThickness="0,0,0,1" Padding="20,11">
+                                    <Grid ColumnDefinitions="*,110,120,*" ColumnSpacing="12">
+                                        <TextBlock Grid.Column="0" Text="{Binding PersonName}" Foreground="#1E293B" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="1" Text="{Binding AssignedText}" Foreground="#475569" />
+                                        <TextBlock Grid.Column="2" Text="{Binding ReturnText}" Foreground="#475569" />
+                                        <TextBlock Grid.Column="3" Text="{Binding Note}" Foreground="#475569" TextTrimming="CharacterEllipsis" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Bakım / arıza geçmişi -->
+            <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6">
+                <StackPanel>
+                    <TextBlock Text="Bakım / arıza geçmişi" FontSize="15" FontWeight="SemiBold" Foreground="#1E293B"
+                               Margin="20,16,20,12" />
+
+                    <TextBlock Text="Bu ekipman için bakım veya arıza kaydı yok." Foreground="#94A3B8" Margin="20,0,20,20"
+                               IsVisible="{Binding HasNoMaintenance}" />
+
+                    <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,1,0,1" Padding="20,9"
+                            IsVisible="{Binding !HasNoMaintenance}">
+                        <Grid ColumnDefinitions="60,*,100,110,100" ColumnSpacing="12">
+                            <TextBlock Grid.Column="0" Text="Tür" Classes="th" />
+                            <TextBlock Grid.Column="1" Text="Açıklama" Classes="th" />
+                            <TextBlock Grid.Column="2" Text="Kayıt tarihi" Classes="th" />
+                            <TextBlock Grid.Column="3" Text="Tamamlanma" Classes="th" />
+                            <TextBlock Grid.Column="4" Text="Durum" Classes="th" />
+                        </Grid>
+                    </Border>
+
+                    <ItemsControl ItemsSource="{Binding Maintenance}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:MaintenanceRow">
+                                <Border BorderBrush="#F1F5F9" BorderThickness="0,0,0,1" Padding="20,11">
+                                    <Grid ColumnDefinitions="60,*,100,110,100" ColumnSpacing="12">
+                                        <TextBlock Grid.Column="0" Text="{Binding TypeText}" Foreground="#475569" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Description}" Foreground="#1E293B" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="2" Text="{Binding RecordText}" Foreground="#475569" />
+                                        <TextBlock Grid.Column="3" Text="{Binding CompletedText}" Foreground="#475569" />
+                                        <Border Grid.Column="4" HorizontalAlignment="Left" CornerRadius="10" Padding="9,2"
+                                                Background="{Binding StatusBackground}">
+                                            <TextBlock Text="{Binding StatusText}" FontSize="12"
+                                                       Foreground="{Binding StatusForeground}" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.th">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#64748B" />
+        </Style>
+    </UserControl.Styles>
+</UserControl>
