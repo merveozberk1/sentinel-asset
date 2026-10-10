@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SentinelAsset.App.Data;
 using SentinelAsset.App.Models;
+using SentinelAsset.App.Services;
 
 namespace SentinelAsset.App.ViewModels;
 
@@ -73,8 +74,9 @@ public partial class EquipmentFormViewModel : ViewModelBase
     [RelayCommand]
     private void Save()
     {
-        string code = Code.Trim();
-        string name = Name.Trim();
+        string code = Code.Trim().ToUpperInvariant();                 // eq-0031 -> EQ-0031
+        string name = TextFormat.Capitalize(Name);                    // dayanıklı laptop -> Dayanıklı Laptop
+        string brand = TextFormat.Capitalize(Brand);
         string serial = SerialNumber.Trim();
 
         // --- Doğrulama ---
@@ -119,7 +121,7 @@ public partial class EquipmentFormViewModel : ViewModelBase
 
             eq.Code = code;
             eq.Name = name;
-            eq.Brand = Brand.Trim() == "" ? null : Brand.Trim();
+            eq.Brand = brand == "" ? null : brand;
             eq.Model = Model.Trim() == "" ? null : Model.Trim();
             eq.SerialNumber = serial;
             eq.CategoryId = SelectedCategory.Id.Value;

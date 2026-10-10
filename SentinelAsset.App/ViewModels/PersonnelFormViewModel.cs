@@ -95,11 +95,11 @@ public partial class PersonnelFormViewModel : ViewModelBase
     [RelayCommand]
     private void Save()
     {
-        string regNo = RegistrationNo.Trim();
-        string first = FirstName.Trim();
-        string last = LastName.Trim();
-        string dept = Department.Trim();
-        string email = Email.Trim();
+        string regNo = RegistrationNo.Trim().ToUpperInvariant();      // p-009 -> P-009
+        string first = TextFormat.TitleCase(FirstName);               // ahmet -> Ahmet
+        string last = TextFormat.TitleCase(LastName);
+        string dept = TextFormat.TitleCase(Department);               // bilgi işlem -> Bilgi İşlem
+        string email = Email.Trim().ToLowerInvariant();
         string identity = IdentityNumber.Trim().Replace(" ", "");
         bool isTurkish = SelectedNationality.IsTurkish;
         bool isActive = SelectedStatus.Value == true;

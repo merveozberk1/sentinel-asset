@@ -169,7 +169,7 @@ public partial class SettingsViewModel : ViewModelBase
         CategorySuccess = "";
         PendingDelete = null;
 
-        string name = NewCategoryName.Trim();
+        string name = TextFormat.Capitalize(NewCategoryName);
         if (name == "")
         {
             CategoryError = "Kategori adı boş bırakılamaz.";
