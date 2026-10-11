@@ -69,7 +69,7 @@
             <!-- Hızlı işlem: İade Al (üzerinde zimmet varsa) -->
             <Border Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="6" Padding="20"
                     IsVisible="{Binding CanReturn}">
-                <Grid ColumnDefinitions="*,200,Auto" ColumnSpacing="16">
+                <Grid ColumnDefinitions="*,310,Auto" ColumnSpacing="16">
                     <StackPanel Spacing="3" VerticalAlignment="Center">
                         <TextBlock Text="İade Al" FontSize="15" FontWeight="SemiBold" Foreground="#1E3A8A" />
                         <TextBlock Text="{Binding HolderText}" FontSize="12" Foreground="#1E40AF" TextWrapping="Wrap" />
@@ -88,7 +88,7 @@
                     IsVisible="{Binding CanAssign}">
                 <StackPanel Spacing="14">
                     <TextBlock Text="Zimmetle" FontSize="15" FontWeight="SemiBold" Foreground="#1E293B" />
-                    <Grid ColumnDefinitions="*,200" ColumnSpacing="16">
+                    <Grid ColumnDefinitions="*,310" ColumnSpacing="16">
                         <StackPanel Grid.Column="0" Spacing="4">
                             <TextBlock Text="Personel (sadece aktifler)" FontSize="12" Foreground="#475569" />
                             <ComboBox HorizontalAlignment="Stretch" PlaceholderText="Personel seçin"

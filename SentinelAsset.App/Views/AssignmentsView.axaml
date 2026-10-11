@@ -28,7 +28,7 @@
                 <StackPanel Spacing="16">
                     <TextBlock Text="Yeni Zimmet" FontSize="15" FontWeight="SemiBold" Foreground="#1E293B" />
 
-                    <Grid ColumnDefinitions="*,*,200" ColumnSpacing="16">
+                    <Grid ColumnDefinitions="*,*,310" ColumnSpacing="16">
                         <StackPanel Grid.Column="0" Spacing="4">
                             <TextBlock Text="Ekipman (sadece depodakiler)" FontSize="12" Foreground="#475569" />
                             <ComboBox HorizontalAlignment="Stretch" PlaceholderText="Ekipman seçin"
@@ -71,7 +71,7 @@
             <!-- İade onayı: sadece bir satırda "İade Al"a basılınca görünür -->
             <Border Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="6" Padding="16,12"
                     IsVisible="{Binding PendingReturn, Converter={x:Static ObjectConverters.IsNotNull}}">
-                <Grid ColumnDefinitions="*,200,Auto" ColumnSpacing="16">
+                <Grid ColumnDefinitions="*,310,Auto" ColumnSpacing="16">
                     <TextBlock VerticalAlignment="Center" Foreground="#1E3A8A" TextWrapping="Wrap">
                         <Run Text="{Binding PendingReturn.Code}" FontWeight="SemiBold" />
                         <Run Text="iade alınsın mı? Zimmetli: " />

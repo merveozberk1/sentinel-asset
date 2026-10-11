@@ -28,7 +28,7 @@
                 <StackPanel Spacing="16">
                     <TextBlock Text="Yeni Kayıt" FontSize="15" FontWeight="SemiBold" Foreground="#1E293B" />
 
-                    <Grid ColumnDefinitions="*,160,200" ColumnSpacing="16">
+                    <Grid ColumnDefinitions="*,160,310" ColumnSpacing="16">
                         <StackPanel Grid.Column="0" Spacing="4">
                             <TextBlock Text="Ekipman (açık kaydı olmayanlar)" FontSize="12" Foreground="#475569" />
                             <ComboBox HorizontalAlignment="Stretch" PlaceholderText="Ekipman seçin"
@@ -74,7 +74,7 @@
             <!-- Tamamlama onayı -->
             <Border Background="#F0FDF4" BorderBrush="#BBF7D0" BorderThickness="1" CornerRadius="6" Padding="16,12"
                     IsVisible="{Binding PendingComplete, Converter={x:Static ObjectConverters.IsNotNull}}">
-                <Grid ColumnDefinitions="*,200,Auto" ColumnSpacing="16">
+                <Grid ColumnDefinitions="*,310,Auto" ColumnSpacing="16">
                     <TextBlock VerticalAlignment="Center" Foreground="#166534" TextWrapping="Wrap">
                         <Run Text="{Binding PendingComplete.Code}" FontWeight="SemiBold" />
                         <Run Text="için kayıt tamamlansın mı?" />

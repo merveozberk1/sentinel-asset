@@ -2,8 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="SentinelAsset.App.App"
              xmlns:local="using:SentinelAsset.App"
-             RequestedThemeVariant="Default">
-             <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
+             RequestedThemeVariant="Light">
+             <!-- Tasarım açık renkli olduğu için tema sabit "Light": Mac koyu moddayken bile formlar düzgün görünür. -->
 
     <Application.DataTemplates>
         <local:ViewLocator />
