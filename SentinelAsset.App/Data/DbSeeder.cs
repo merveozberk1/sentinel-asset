@@ -21,16 +21,8 @@ public static class DbSeeder
         // Bekleyen migration varsa uygular (tablolar yoksa oluşturur)
         db.Database.Migrate();
 
-        // Hiç kullanıcı yoksa ilk yöneticiyi ekle
-        if (!db.Users.Any())
-        {
-            db.Users.Add(new User
-            {
-                Username = "admin",
-                PasswordHash = PasswordHasher.Hash("admin123"),
-                FullName = "Sistem Yöneticisi"
-            });
-        }
+        // NOT: Yönetici hesabı burada OLUŞTURULMAZ. Kodda varsayılan şifre yoktur;
+        // ilk açılışta "İlk Kurulum" ekranında şifreyi kurulumu yapan kişi belirler.
 
         // Hiç kategori yoksa temel kategorileri ekle
         if (!db.EquipmentCategories.Any())

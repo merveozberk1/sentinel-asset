@@ -3,11 +3,13 @@ using System.Security.Cryptography;
 
 namespace SentinelAsset.App.Services;
 
-// Şifreleri düz yazı olarak saklamamak için hash'ler.
+// Şifreleri düz yazı olarak saklamamak için hash'ler (PBKDF2, SHA-256).
 // Saklanan format:  tekrarSayisi.salt.hash   (salt = her şifre için rastgele tuz)
 public static class PasswordHasher
 {
-    private const int Iterations = 100_000;
+    // Güncel öneri (OWASP) PBKDF2-SHA256 için 600.000 tekrardır.
+    // Tekrar sayısı hash'in içinde saklandığı için eski (daha az tekrarlı) hash'ler de doğrulanmaya devam eder.
+    private const int Iterations = 600_000;
     private const int SaltSize = 16;
     private const int HashSize = 32;
 
@@ -29,5 +31,12 @@ public static class PasswordHasher
 
         byte[] actual = Rfc2898DeriveBytes.Pbkdf2(password, salt, iterations, HashAlgorithmName.SHA256, expected.Length);
         return CryptographicOperations.FixedTimeEquals(actual, expected);
+    }
+
+    // Eski, daha zayıf ayarla üretilmiş hash mi? Başarılı girişte otomatik yenilenir.
+    public static bool NeedsRehash(string storedHash)
+    {
+        string[] parts = storedHash.Split('.');
+        return parts.Length == 3 && int.TryParse(parts[0], out int iterations) && iterations < Iterations;
     }
 }

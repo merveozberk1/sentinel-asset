@@ -60,6 +60,14 @@ public class AppDbContext : DbContext
                 .HasForeignKey(x => x.PersonnelId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // Veritabanı seviyesinde güvence: bir ekipmanın aynı anda en fazla BİR açık (iade edilmemiş) zimmeti olabilir.
+            // Kısmi benzersiz indeks: sadece ReturnDate boş olan satırlar arasında EquipmentId tekrar edemez.
+            a.HasIndex(x => x.EquipmentId, "IX_Assignments_EquipmentId");   // Ekipmanın geçmişini hızlı bulmak için
+            a.HasIndex(x => x.EquipmentId)
+                .IsUnique()
+                .HasFilter("\"ReturnDate\" IS NULL")
+                .HasDatabaseName("UX_Assignments_OneOpenPerEquipment");
+
             // Zimmeti veren ve iade alan kullanıcı (Users tablosuna foreign key)
             a.HasOne(x => x.AssignedBy).WithMany()
                 .HasForeignKey(x => x.AssignedByUserId)

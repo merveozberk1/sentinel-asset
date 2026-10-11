@@ -38,7 +38,7 @@
                             <TextBox Text="{Binding CurrentPassword}" PasswordChar="•" />
                         </StackPanel>
                         <StackPanel Spacing="4">
-                            <TextBlock Text="Yeni şifre (en az 6 karakter)" FontSize="12" Foreground="#475569" />
+                            <TextBlock Text="Yeni şifre (en az 8 karakter)" FontSize="12" Foreground="#475569" />
                             <TextBox Text="{Binding NewPassword}" PasswordChar="•" />
                         </StackPanel>
                         <StackPanel Spacing="4">

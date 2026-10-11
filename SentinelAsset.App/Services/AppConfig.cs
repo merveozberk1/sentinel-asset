@@ -8,13 +8,21 @@ namespace SentinelAsset.App.Services;
 // Uygulama ayarları. Bağlantı bilgisi şu sırayla aranır:
 //  1) SENTINEL_DB ortam değişkeni
 //  2) appsettings.json dosyası (ConnectionStrings:Default)
-//  3) Yedek olarak geliştirme ortamının varsayılan değeri
+//
+// GÜVENLİK: Kodun içinde varsayılan bir şifre YOKTUR. appsettings.json dosyası git'e (GitHub'a) gönderilmez;
+// yeni bir bilgisayarda appsettings.example.json dosyasını appsettings.json olarak kopyalayıp şifreyi yazın.
 public static class AppConfig
 {
-    private const string DefaultConnection =
-        "Host=localhost;Port=5434;Database=sentinel_asset;Username=sentinel;Password=sentinel123";
+    private static string? _connectionString;
 
-    public static string ConnectionString { get; } = Load();
+    // Tembel okunur: ayar dosyası sonradan oluşturulursa "Tekrar Dene" ile uygulama düzelir.
+    public static string ConnectionString => _connectionString ??= Load();
+
+    // Yapılandırmada tanımlı bağlantıyı (önbelleğe almadan) okur. Testler bunu kullanarak ayrı bir test veritabanı türetir.
+    public static string ReadConfiguredConnectionString() => Load();
+
+    // SADECE TESTLER İÇİN: uygulamanın kullanacağı bağlantıyı değiştirir.
+    public static void OverrideForTests(string connectionString) => _connectionString = connectionString;
 
     // Ekranda gösterilecek bağlantı özeti (şifresiz): "localhost:5434 · sentinel_asset"
     public static string DatabaseTarget
@@ -38,10 +46,10 @@ public static class AppConfig
         string? fromEnv = Environment.GetEnvironmentVariable("SENTINEL_DB");
         if (!string.IsNullOrWhiteSpace(fromEnv)) return fromEnv;
 
-        try
+        string path = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
+        if (File.Exists(path))
         {
-            string path = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
-            if (File.Exists(path))
+            try
             {
                 using var doc = JsonDocument.Parse(File.ReadAllText(path));
                 if (doc.RootElement.TryGetProperty("ConnectionStrings", out var strings) &&
@@ -51,12 +59,14 @@ public static class AppConfig
                     if (!string.IsNullOrWhiteSpace(text)) return text;
                 }
             }
-        }
-        catch (Exception)
-        {
-            // Dosya bozuksa varsayılana düş
+            catch (JsonException)
+            {
+                throw new InvalidOperationException("appsettings.json dosyası okunamadı (JSON biçimi bozuk).");
+            }
         }
 
-        return DefaultConnection;
+        throw new InvalidOperationException(
+            "Veritabanı bağlantı ayarı bulunamadı. SentinelAsset.App klasöründeki appsettings.example.json dosyasını " +
+            "appsettings.json olarak kopyalayıp şifreyi yazın (veya SENTINEL_DB ortam değişkenini ayarlayın).");
     }
 }

@@ -480,3 +480,18 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+
+# ---- GİZLİ BİLGİLER: bağlantı şifresi içerir, GitHub'a gönderilmez ----
+# Yeni bilgisayarda appsettings.example.json dosyasını appsettings.json olarak kopyalayıp şifreyi yazın.
+SentinelAsset.App/appsettings.json
+SentinelAsset.App/appsettings.*.json
+!SentinelAsset.App/appsettings.example.json
+.env
+.env.*
+*.pem
+*.pfx
+*.key
+# Yedekler ve dışa aktarılan raporlar
+*.sql.bak
+backup*.sql

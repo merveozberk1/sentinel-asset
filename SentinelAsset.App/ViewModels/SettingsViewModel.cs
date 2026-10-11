@@ -105,9 +105,9 @@ public partial class SettingsViewModel : ViewModelBase
             PasswordError = "Tüm şifre alanlarını doldurun.";
             return;
         }
-        if (NewPassword.Length < 6)
+        if (NewPassword.Length < AuthService.MinPasswordLength)
         {
-            PasswordError = "Yeni şifre en az 6 karakter olmalı.";
+            PasswordError = $"Yeni şifre en az {AuthService.MinPasswordLength} karakter olmalı.";
             return;
         }
         if (NewPassword != NewPasswordRepeat)

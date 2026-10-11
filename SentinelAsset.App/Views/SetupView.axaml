@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SentinelAsset.App.ViewModels"
+             x:Class="SentinelAsset.App.Views.SetupView"
+             x:DataType="vm:SetupViewModel">
+
+    <Grid Background="#1E293B">
+        <Border Background="White" CornerRadius="8" Padding="32"
+                Width="420" VerticalAlignment="Center" HorizontalAlignment="Center">
+            <StackPanel Spacing="14">
+
+                <StackPanel Spacing="4" Margin="0,0,0,6">
+                    <TextBlock Text="İlk Kurulum" FontSize="20" FontWeight="Bold" Foreground="#1E293B" />
+                    <TextBlock Text="Yönetici hesabını oluşturun. Bu şifre sadece sizde kalır, hiçbir yerde saklı değildir."
+                               FontSize="12" Foreground="#64748B" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Ad soyad" FontSize="12" Foreground="#475569" />
+                    <TextBox Text="{Binding FullName}" />
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Kullanıcı adı" FontSize="12" Foreground="#475569" />
+                    <TextBox Text="{Binding Username}" />
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                    <TextBlock FontSize="12" Foreground="#475569">
+                        <Run Text="Şifre" />
+                        <Run Text="{Binding PasswordHint, StringFormat=' ({0})'}" Foreground="#94A3B8" />
+                    </TextBlock>
+                    <TextBox Text="{Binding Password}" PasswordChar="•" />
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Şifre (tekrar)" FontSize="12" Foreground="#475569" />
+                    <TextBox Text="{Binding PasswordRepeat}" PasswordChar="•">
+                        <TextBox.KeyBindings>
+                            <KeyBinding Gesture="Enter" Command="{Binding CreateCommand}" />
+                        </TextBox.KeyBindings>
+                    </TextBox>
+                </StackPanel>
+
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="#B91C1C" FontSize="12" TextWrapping="Wrap"
+                           IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                <Button Classes="primary" Content="Hesabı Oluştur" Command="{Binding CreateCommand}"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                        Padding="0,10" Margin="0,6,0,0" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

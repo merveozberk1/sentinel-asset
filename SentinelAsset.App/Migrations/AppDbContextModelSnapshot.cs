@@ -55,11 +55,16 @@ namespace SentinelAsset.App.Migrations
 
                     b.HasIndex("AssignedByUserId");
 
-                    b.HasIndex("EquipmentId");
+                    b.HasIndex("EquipmentId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Assignments_OneOpenPerEquipment")
+                        .HasFilter("\"ReturnDate\" IS NULL");
 
                     b.HasIndex("PersonnelId");
 
                     b.HasIndex("ReturnedByUserId");
+
+                    b.HasIndex(new[] { "EquipmentId" }, "IX_Assignments_EquipmentId");
 
                     b.ToTable("Assignments");
                 });

@@ -138,3 +138,11 @@ VALUES ('20261010134521_AddActionUsers', '10.0.12');
 
 COMMIT;
 
+START TRANSACTION;
+CREATE UNIQUE INDEX "UX_Assignments_OneOpenPerEquipment" ON "Assignments" ("EquipmentId") WHERE "ReturnDate" IS NULL;
+
+INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+VALUES ('20261011152602_OneOpenAssignmentPerEquipment', '10.0.12');
+
+COMMIT;
+

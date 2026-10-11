@@ -95,6 +95,7 @@ erDiagram
 - **FK (Foreign Key):** Başka tablonun satırına bağlanan alan (ör. `Assignments.EquipmentId` → `Equipment.Id`).
 - **UK (Unique):** Tekrar edemeyen alan (ör. ekipman kodu, sicil no, seri no).
 - **ON DELETE RESTRICT:** Bağlı kaydı olan bir satır silinemez. Bu sayede zimmet ve bakım **geçmişi kaybolmaz**.
+- **Veritabanı seviyesinde tek açık zimmet:** `Assignments` tablosunda `UX_Assignments_OneOpenPerEquipment` adlı kısmi benzersiz indeks vardır (`EquipmentId` üzerinde, sadece `ReturnDate IS NULL` satırlar için). Aynı ekipman için ikinci bir açık zimmet kaydı veritabanı tarafından reddedilir. Bu, C# kodundaki kontrolün üstüne ikinci güvencedir.
 - **Zimmet iadesi kaydı silmez:** İade edilince `Assignments.ReturnDate` dolar. `ReturnDate` boş olan kayıt = ekipman hâlâ personelin üzerinde.
 - **Durumlar yazı olarak saklanır:** `Equipment.Status` (Depoda, Zimmetli, Bakimda, Arizali), `MaintenanceRecords.Type` (Bakim, Ariza), `MaintenanceRecords.Status` (Acik, Bakimda, Tamamlandi).
 

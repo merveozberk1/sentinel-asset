@@ -20,6 +20,7 @@
                     <TextBlock Text="2. Terminalde docker ps yazınca sentinel-postgres listede ve Up durumunda mı?"
                                Foreground="#475569" TextWrapping="Wrap" />
                     <TextBlock Text="3. Değilse: docker start sentinel-postgres" Foreground="#475569" />
+                    <TextBlock Text="4. appsettings.json dosyası var mı ve şifre doğru mu?" Foreground="#475569" TextWrapping="Wrap" />
                 </StackPanel>
 
                 <Border Background="#F1F5F9" CornerRadius="4" Padding="12">

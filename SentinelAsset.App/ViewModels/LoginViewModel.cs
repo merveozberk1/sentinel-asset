@@ -8,7 +8,13 @@ namespace SentinelAsset.App.ViewModels;
 
 public partial class LoginViewModel : ViewModelBase
 {
+    // Şifre deneme koruması: 5 hatalı denemeden sonra 30 saniye beklenir.
+    private const int MaxFailedAttempts = 5;
+    private static readonly TimeSpan LockDuration = TimeSpan.FromSeconds(30);
+
     private readonly Action<User> _onLoginSuccess;
+    private int _failedAttempts;
+    private DateTime _lockedUntil = DateTime.MinValue;
 
     [ObservableProperty]
     public partial string Username { get; set; } = "";
@@ -29,6 +35,13 @@ public partial class LoginViewModel : ViewModelBase
     [RelayCommand]
     private void Login()
     {
+        if (DateTime.Now < _lockedUntil)
+        {
+            int seconds = (int)Math.Ceiling((_lockedUntil - DateTime.Now).TotalSeconds);
+            ErrorMessage = $"Çok fazla hatalı deneme. {seconds} saniye sonra tekrar deneyin.";
+            return;
+        }
+
         if (string.IsNullOrWhiteSpace(Username) || string.IsNullOrWhiteSpace(Password))
         {
             ErrorMessage = "Kullanıcı adı ve şifre boş bırakılamaz.";
@@ -41,10 +54,23 @@ public partial class LoginViewModel : ViewModelBase
 
             if (user == null)
             {
-                ErrorMessage = "Kullanıcı adı veya şifre hatalı.";
+                _failedAttempts++;
+                Password = "";
+
+                if (_failedAttempts >= MaxFailedAttempts)
+                {
+                    _failedAttempts = 0;
+                    _lockedUntil = DateTime.Now + LockDuration;
+                    ErrorMessage = $"Çok fazla hatalı deneme. {(int)LockDuration.TotalSeconds} saniye bekleyin.";
+                }
+                else
+                {
+                    ErrorMessage = "Kullanıcı adı veya şifre hatalı.";
+                }
                 return;
             }
 
+            _failedAttempts = 0;
             ErrorMessage = "";
             _onLoginSuccess(user);
         }

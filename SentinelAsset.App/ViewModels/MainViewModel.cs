@@ -23,7 +23,11 @@ public partial class MainViewModel : ViewModelBase
         try
         {
             DbSeeder.Initialize();
-            CurrentScreen = new LoginViewModel(OnLoginSuccess);
+
+            // Hiç kullanıcı yoksa (ilk kurulum) yönetici hesabını oluşturma ekranı, varsa Login
+            CurrentScreen = AuthService.HasUsers()
+                ? new LoginViewModel(OnLoginSuccess)
+                : new SetupViewModel(onDone: ShowLogin);
         }
         catch (Exception ex)
         {
@@ -42,6 +46,11 @@ public partial class MainViewModel : ViewModelBase
     private void OnLogout()
     {
         Session.CurrentUser = null;
+        ShowLogin();
+    }
+
+    private void ShowLogin()
+    {
         CurrentScreen = new LoginViewModel(OnLoginSuccess);
     }
 }

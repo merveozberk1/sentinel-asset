@@ -242,6 +242,14 @@ ROLLBACK;
 --          "FK_Assignments_Equipment_EquipmentId" on table "Assignments"
 -- Çünkü ilişkiler ON DELETE RESTRICT ile kurulmuştur: geçmiş kayıtlar korunur.
 
+-- NOT: Aynı ekipmana ikinci bir AÇIK (iade edilmemiş) zimmet eklenemez, bunu veritabanı da garanti eder.
+--   Örnek: EQ-0001 şu an zimmetliyse aşağıdaki ekleme hata verir:
+--   INSERT INTO "Assignments" ("EquipmentId", "PersonnelId", "AssignedDate")
+--   SELECT "Id", 5, CURRENT_DATE FROM "Equipment" WHERE "Code" = 'EQ-0001';
+--   ERROR: duplicate key value violates unique constraint "UX_Assignments_OneOpenPerEquipment"
+-- Bu kısmi benzersiz indekstir: sadece "ReturnDate IS NULL" olan satırlar arasında EquipmentId tekrar edemez.
+-- (İade edilmiş eski kayıtlar sınırsızdır, böylece zimmet geçmişi birikebilir.)
+
 
 -- ############################################################################
 --  BÖLÜM 6 - TRANSACTION (zimmetleme işlemi)
