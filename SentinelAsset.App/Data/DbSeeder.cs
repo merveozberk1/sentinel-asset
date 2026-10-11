@@ -8,6 +8,12 @@ namespace SentinelAsset.App.Data;
 // Uygulama açılırken veritabanını hazırlar ve boşsa başlangıç verisini ekler.
 public static class DbSeeder
 {
+    private static readonly string[] DefaultCategories =
+    {
+        "Bilgisayar", "Tablet", "Telefon", "Telsiz", "Kamera",
+        "GPS Cihazı", "Ağ Cihazı", "Monitör", "Yazıcı", "Ölçüm Cihazı"
+    };
+
     public static void Initialize()
     {
         using var db = new AppDbContext();
@@ -29,12 +35,7 @@ public static class DbSeeder
         // Hiç kategori yoksa temel kategorileri ekle
         if (!db.EquipmentCategories.Any())
         {
-            string[] names =
-            {
-                "Bilgisayar", "Tablet", "Telefon", "Telsiz", "Kamera",
-                "GPS Cihazı", "Ağ Cihazı", "Monitör", "Yazıcı", "Ölçüm Cihazı"
-            };
-            db.EquipmentCategories.AddRange(names.Select(n => new EquipmentCategory { Name = n }));
+            db.EquipmentCategories.AddRange(DefaultCategories.Select(n => new EquipmentCategory { Name = n }));
         }
 
         // Kategoriler veritabanına yazılsın ki örnek veri onları kullanabilsin
@@ -63,5 +64,50 @@ public static class DbSeeder
             }
         }
         db.SaveChanges();
+
+        AttributeLegacyRecords(db);
+    }
+
+    // Tüm personel, ekipman, zimmet ve bakım kayıtlarını siler, örnek veriyi yeniden yükler.
+    // Kullanıcılar ve kategoriler korunur (eksik varsayılan kategoriler geri eklenir).
+    public static void ResetDemoData()
+    {
+        using var db = new AppDbContext();
+        using var transaction = db.Database.BeginTransaction();   // Ya hepsi olur ya hiçbiri
+
+        // Foreign key sırasına göre: önce başka tablolara bağlı olanlar
+        db.MaintenanceRecords.ExecuteDelete();
+        db.Assignments.ExecuteDelete();
+        db.Equipment.ExecuteDelete();
+        db.Personnel.ExecuteDelete();
+
+        // Örnek veri varsayılan kategorileri kullanır; silinmiş olanları geri ekle
+        var existing = db.EquipmentCategories.Select(c => c.Name.ToLower()).ToList();
+        foreach (string name in DefaultCategories)
+            if (!existing.Contains(name.ToLower()))
+                db.EquipmentCategories.Add(new EquipmentCategory { Name = name });
+        db.SaveChanges();
+
+        DemoData.Seed(db);
+        db.SaveChanges();
+        AttributeLegacyRecords(db);
+
+        transaction.Commit();
+    }
+
+    // Kullanıcı alanı eklenmeden önce oluşmuş (örnek) kayıtları ilk kullanıcıya (admin) atar.
+    public static void AttributeLegacyRecords(AppDbContext db)
+    {
+        int? adminId = db.Users.OrderBy(u => u.Id).Select(u => (int?)u.Id).FirstOrDefault();
+        if (adminId == null) return;
+
+        db.Assignments.Where(a => a.AssignedByUserId == null)
+            .ExecuteUpdate(s => s.SetProperty(a => a.AssignedByUserId, adminId));
+        db.Assignments.Where(a => a.ReturnDate != null && a.ReturnedByUserId == null)
+            .ExecuteUpdate(s => s.SetProperty(a => a.ReturnedByUserId, adminId));
+        db.MaintenanceRecords.Where(m => m.CreatedByUserId == null)
+            .ExecuteUpdate(s => s.SetProperty(m => m.CreatedByUserId, adminId));
+        db.MaintenanceRecords.Where(m => m.CompletedDate != null && m.CompletedByUserId == null)
+            .ExecuteUpdate(s => s.SetProperty(m => m.CompletedByUserId, adminId));
     }
 }

@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SentinelAsset.App.ViewModels"
+             x:Class="SentinelAsset.App.Views.ConnectionErrorView"
+             x:DataType="vm:ConnectionErrorViewModel">
+
+    <Grid Background="{Binding PageBackground}">
+        <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="32"
+                Width="480" VerticalAlignment="Center" HorizontalAlignment="Center">
+            <StackPanel Spacing="14">
+
+                <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Title}" FontSize="20" FontWeight="SemiBold" Foreground="#B91C1C" />
+                    <TextBlock Text="Sentinel Asset veritabanına ulaşamıyor." Foreground="#475569" />
+                </StackPanel>
+
+                <StackPanel Spacing="6">
+                    <TextBlock Text="Şunları kontrol edin:" FontSize="13" FontWeight="SemiBold" Foreground="#334155" />
+                    <TextBlock Text="1. Docker Desktop açık mı?" Foreground="#475569" />
+                    <TextBlock Text="2. Terminalde docker ps yazınca sentinel-postgres listede ve Up durumunda mı?"
+                               Foreground="#475569" TextWrapping="Wrap" />
+                    <TextBlock Text="3. Değilse: docker start sentinel-postgres" Foreground="#475569" />
+                </StackPanel>
+
+                <Border Background="#F1F5F9" CornerRadius="4" Padding="12">
+                    <StackPanel Spacing="4">
+                        <TextBlock FontSize="12" Foreground="#64748B">
+                            <Run Text="Bağlantı: " />
+                            <Run Text="{Binding Target}" FontWeight="SemiBold" />
+                        </TextBlock>
+                        <TextBlock Text="{Binding Detail}" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <Button Classes="primary" Content="Tekrar Dene" Command="{Binding RetryCommand}"
+                        HorizontalAlignment="Left" Padding="24,9" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

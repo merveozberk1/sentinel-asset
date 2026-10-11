@@ -129,6 +129,41 @@
                 </StackPanel>
             </Border>
 
+            <!-- ============ VERİ YÖNETİMİ ============ -->
+            <Border Background="White" BorderBrush="#FECACA" BorderThickness="1" CornerRadius="6" Padding="24">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="Veri yönetimi" FontSize="15" FontWeight="SemiBold" Foreground="#1E293B" />
+                    <TextBlock TextWrapping="Wrap" Foreground="#64748B" FontSize="12"
+                               Text="Tüm ekipman, personel, zimmet ve bakım kayıtlarını siler ve örnek veriyi yeniden yükler. Kullanıcılar ve kategoriler korunur. Sunum öncesi temiz başlangıç için kullanılır." />
+
+                    <Border Background="#F0FDF4" BorderBrush="#BBF7D0" BorderThickness="1" CornerRadius="6" Padding="14,10"
+                            IsVisible="{Binding ResetSuccess, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <TextBlock Text="{Binding ResetSuccess}" Foreground="#166534" TextWrapping="Wrap" />
+                    </Border>
+                    <Border Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1" CornerRadius="6" Padding="14,10"
+                            IsVisible="{Binding ResetError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <TextBlock Text="{Binding ResetError}" Foreground="#991B1B" TextWrapping="Wrap" />
+                    </Border>
+
+                    <!-- Onay -->
+                    <Border Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1" CornerRadius="6" Padding="14,12"
+                            IsVisible="{Binding ConfirmingReset}">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <TextBlock Foreground="#991B1B" TextWrapping="Wrap" VerticalAlignment="Center"
+                                       Text="Emin misiniz? Mevcut tüm ekipman, personel, zimmet ve bakım kayıtları silinecek. Bu işlem geri alınamaz." />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                                <Button Classes="danger-solid" Content="Evet, sıfırla" Command="{Binding ConfirmResetCommand}" Padding="14,6" />
+                                <Button Classes="secondary" Content="Vazgeç" Command="{Binding CancelResetCommand}" Padding="14,6" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <Button Classes="secondary" Content="Örnek Veriyi Sıfırla" Command="{Binding AskResetCommand}"
+                            Padding="18,9" HorizontalAlignment="Left"
+                            IsVisible="{Binding !ConfirmingReset}" />
+                </StackPanel>
+            </Border>
+
             <!-- ============ SİSTEM BİLGİSİ ============ -->
             <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="24">
                 <StackPanel Spacing="16">

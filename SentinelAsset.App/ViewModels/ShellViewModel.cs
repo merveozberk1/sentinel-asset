@@ -45,9 +45,19 @@ public partial class ShellViewModel : ViewModelBase
     }
 
     // Seçili menü değişince otomatik çalışır.
-    partial void OnSelectedMenuItemChanged(NavItem? value)
+    partial void OnSelectedMenuItemChanged(NavItem? value) => LoadPage(value);
+
+    // Sayfayı oluşturur. Veritabanı hatası olursa uygulama çökmesin, hata ekranı gösterilsin.
+    private void LoadPage(NavItem? item)
     {
-        CurrentPage = value?.CreatePage();
+        try
+        {
+            CurrentPage = item?.CreatePage();
+        }
+        catch (Exception ex)
+        {
+            CurrentPage = new ConnectionErrorViewModel(() => LoadPage(item), ex, fullScreen: false);
+        }
     }
 
     [RelayCommand]

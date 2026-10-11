@@ -30,6 +30,9 @@ namespace SentinelAsset.App.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("AssignedByUserId")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("AssignedDate")
                         .HasColumnType("timestamp");
 
@@ -45,11 +48,18 @@ namespace SentinelAsset.App.Migrations
                     b.Property<DateTime?>("ReturnDate")
                         .HasColumnType("timestamp");
 
+                    b.Property<int?>("ReturnedByUserId")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("AssignedByUserId");
 
                     b.HasIndex("EquipmentId");
 
                     b.HasIndex("PersonnelId");
+
+                    b.HasIndex("ReturnedByUserId");
 
                     b.ToTable("Assignments");
                 });
@@ -137,8 +147,14 @@ namespace SentinelAsset.App.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("CompletedByUserId")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime?>("CompletedDate")
                         .HasColumnType("timestamp");
+
+                    b.Property<int?>("CreatedByUserId")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -161,6 +177,10 @@ namespace SentinelAsset.App.Migrations
                         .HasColumnType("character varying(20)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CompletedByUserId");
+
+                    b.HasIndex("CreatedByUserId");
 
                     b.HasIndex("EquipmentId");
 
@@ -253,6 +273,11 @@ namespace SentinelAsset.App.Migrations
 
             modelBuilder.Entity("SentinelAsset.App.Models.Assignment", b =>
                 {
+                    b.HasOne("SentinelAsset.App.Models.User", "AssignedBy")
+                        .WithMany()
+                        .HasForeignKey("AssignedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("SentinelAsset.App.Models.Equipment", "Equipment")
                         .WithMany("Assignments")
                         .HasForeignKey("EquipmentId")
@@ -265,9 +290,18 @@ namespace SentinelAsset.App.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("SentinelAsset.App.Models.User", "ReturnedBy")
+                        .WithMany()
+                        .HasForeignKey("ReturnedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("AssignedBy");
+
                     b.Navigation("Equipment");
 
                     b.Navigation("Personnel");
+
+                    b.Navigation("ReturnedBy");
                 });
 
             modelBuilder.Entity("SentinelAsset.App.Models.Equipment", b =>
@@ -283,11 +317,25 @@ namespace SentinelAsset.App.Migrations
 
             modelBuilder.Entity("SentinelAsset.App.Models.MaintenanceRecord", b =>
                 {
+                    b.HasOne("SentinelAsset.App.Models.User", "CompletedBy")
+                        .WithMany()
+                        .HasForeignKey("CompletedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SentinelAsset.App.Models.User", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("SentinelAsset.App.Models.Equipment", "Equipment")
                         .WithMany("MaintenanceRecords")
                         .HasForeignKey("EquipmentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("CompletedBy");
+
+                    b.Navigation("CreatedBy");
 
                     b.Navigation("Equipment");
                 });

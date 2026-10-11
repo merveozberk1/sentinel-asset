@@ -108,10 +108,10 @@
             <!-- Tablo -->
             <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6">
                 <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-                    <StackPanel MinWidth="1050">
+                    <StackPanel MinWidth="1110">
 
                         <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="16,10">
-                            <Grid ColumnDefinitions="80,*,160,100,100,100,150,90" ColumnSpacing="12">
+                            <Grid ColumnDefinitions="80,*,160,100,100,100,150,150" ColumnSpacing="12">
                                 <TextBlock Grid.Column="0" Text="Kod" Classes="th" />
                                 <TextBlock Grid.Column="1" Text="Ekipman" Classes="th" />
                                 <TextBlock Grid.Column="2" Text="Personel" Classes="th" />
@@ -130,7 +130,7 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:AssignmentRow">
                                     <Border BorderBrush="#F1F5F9" BorderThickness="0,0,0,1" Padding="16,11">
-                                        <Grid ColumnDefinitions="80,*,160,100,100,100,150,90" ColumnSpacing="12">
+                                        <Grid ColumnDefinitions="80,*,160,100,100,100,150,150" ColumnSpacing="12">
                                             <TextBlock Grid.Column="0" Text="{Binding Code}" FontWeight="SemiBold" Foreground="#1E293B" />
                                             <TextBlock Grid.Column="1" Text="{Binding EquipmentName}" Foreground="#1E293B" TextTrimming="CharacterEllipsis" />
                                             <TextBlock Grid.Column="2" Text="{Binding PersonName}" Foreground="#475569" TextTrimming="CharacterEllipsis" />
@@ -142,10 +142,12 @@
                                                            Foreground="{Binding StatusForeground}" />
                                             </Border>
                                             <TextBlock Grid.Column="6" Text="{Binding Note}" Foreground="#475569" TextTrimming="CharacterEllipsis" />
-                                            <Button Grid.Column="7" Classes="link" Content="İade Al" HorizontalAlignment="Left"
-                                                    Margin="-8,-3,0,-3" IsVisible="{Binding IsOpen}"
-                                                    CommandParameter="{Binding}"
-                                                    Command="{Binding $parent[UserControl].((vm:AssignmentsViewModel)DataContext).ReturnEquipmentCommand}" />
+                                            <StackPanel Grid.Column="7" Orientation="Horizontal" Spacing="2" Margin="-8,-3,0,-3">
+                                                <Button Classes="link" Content="İade Al" IsVisible="{Binding IsOpen}"
+                                                        CommandParameter="{Binding}"
+                                                        Command="{Binding $parent[UserControl].((vm:AssignmentsViewModel)DataContext).ReturnEquipmentCommand}" />
+                                                <Button Classes="link" Content="Tutanak" Click="OnTutanak" />
+                                            </StackPanel>
                                         </Grid>
                                     </Border>
                                 </DataTemplate>

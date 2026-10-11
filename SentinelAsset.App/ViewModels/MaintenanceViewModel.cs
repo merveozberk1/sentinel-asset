@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.EntityFrameworkCore;
 using SentinelAsset.App.Data;
 using SentinelAsset.App.Models;
+using SentinelAsset.App.Services;
 
 namespace SentinelAsset.App.ViewModels;
 
@@ -148,6 +149,7 @@ public partial class MaintenanceViewModel : ViewModelBase
                 Description = Description.Trim(),
                 RecordDate = date,
                 Status = isFault ? MaintenanceStatus.Acik : MaintenanceStatus.Bakimda,
+                CreatedByUserId = Session.CurrentUserId,   // İşlemi yapan kullanıcı
             });
             equipment.Status = isFault ? EquipmentStatus.Arizali : EquipmentStatus.Bakimda;
             db.SaveChanges();
@@ -250,6 +252,7 @@ public partial class MaintenanceViewModel : ViewModelBase
 
             record.Status = MaintenanceStatus.Tamamlandi;
             record.CompletedDate = date;
+            record.CompletedByUserId = Session.CurrentUserId;   // İşlemi yapan kullanıcı
 
             // Ekipman geri döner: üzerinde zimmet varsa Zimmetli, yoksa Depoda.
             bool stillAssigned = db.Assignments.Any(a => a.EquipmentId == record.EquipmentId && a.ReturnDate == null);

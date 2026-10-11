@@ -40,6 +40,11 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty] public partial string PasswordError { get; set; } = "";
     [ObservableProperty] public partial string PasswordSuccess { get; set; } = "";
 
+    // ---- Veri yönetimi ----
+    [ObservableProperty] public partial bool ConfirmingReset { get; set; }
+    [ObservableProperty] public partial string ResetError { get; set; } = "";
+    [ObservableProperty] public partial string ResetSuccess { get; set; } = "";
+
     // ---- Kategoriler ----
     [ObservableProperty] public partial List<CategoryRow> Categories { get; set; } = new();
     [ObservableProperty] public partial string NewCategoryName { get; set; } = "";
@@ -139,6 +144,36 @@ public partial class SettingsViewModel : ViewModelBase
         catch (Exception)
         {
             PasswordError = "Şifre değiştirilirken bir hata oluştu. Veritabanı bağlantısını kontrol edin.";
+        }
+    }
+
+    // ---------------- ÖRNEK VERİYİ SIFIRLA ----------------
+    [RelayCommand]
+    private void AskReset()
+    {
+        ResetError = "";
+        ResetSuccess = "";
+        ConfirmingReset = true;
+    }
+
+    [RelayCommand]
+    private void CancelReset() => ConfirmingReset = false;
+
+    [RelayCommand]
+    private void ConfirmReset()
+    {
+        ConfirmingReset = false;
+
+        try
+        {
+            DbSeeder.ResetDemoData();
+            ResetSuccess = "Örnek veri yeniden yüklendi.";
+            LoadSystemInfo();
+            LoadCategories();
+        }
+        catch (Exception)
+        {
+            ResetError = "Sıfırlama sırasında bir hata oluştu. Hiçbir kayıt değiştirilmedi.";
         }
     }
 

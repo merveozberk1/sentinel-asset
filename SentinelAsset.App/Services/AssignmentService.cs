@@ -53,6 +53,7 @@ public static class AssignmentService
             PersonnelId = person.Id,
             AssignedDate = date,
             Note = cleanNote,
+            AssignedByUserId = Session.CurrentUserId,   // İşlemi yapan kullanıcı
         });
         equipment.Status = EquipmentStatus.Zimmetli;
         db.SaveChanges();
@@ -78,6 +79,7 @@ public static class AssignmentService
 
         // Kaydı silmiyoruz, sadece ReturnDate dolduruyoruz (UPDATE). Böylece geçmiş korunuyor.
         assignment.ReturnDate = date;
+        assignment.ReturnedByUserId = Session.CurrentUserId;   // İşlemi yapan kullanıcı
 
         // Ekipman sadece "Zimmetli" ise Depoda olur. Bakımda/Arızalı ise durumu bozulmaz.
         if (assignment.Equipment!.Status == EquipmentStatus.Zimmetli)

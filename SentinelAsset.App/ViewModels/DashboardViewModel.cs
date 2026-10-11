@@ -51,44 +51,46 @@ public class DashboardViewModel : ViewModelBase
 
         // Son zimmetlemeler (Assignments + Equipment + Personnel tablolarının JOIN'i)
         var assigned = db.Assignments
-            .Include(a => a.Equipment).Include(a => a.Personnel)
+            .Include(a => a.Equipment).Include(a => a.Personnel).Include(a => a.AssignedBy)
             .OrderByDescending(a => a.AssignedDate).Take(10).ToList();
         foreach (var a in assigned)
             activities.Add(new ActivityItem("Ekipman zimmetlendi",
-                $"{EquipmentText(a.Equipment)} → {PersonText(a.Personnel)}", a.AssignedDate));
+                $"{EquipmentText(a.Equipment)} → {PersonText(a.Personnel)}{ByText(a.AssignedBy)}", a.AssignedDate));
 
         // Son iadeler
         var returned = db.Assignments
-            .Include(a => a.Equipment).Include(a => a.Personnel)
+            .Include(a => a.Equipment).Include(a => a.Personnel).Include(a => a.ReturnedBy)
             .Where(a => a.ReturnDate != null)
             .OrderByDescending(a => a.ReturnDate).Take(10).ToList();
         foreach (var a in returned)
             activities.Add(new ActivityItem("Ekipman iade edildi",
-                $"{EquipmentText(a.Equipment)} ← {PersonText(a.Personnel)}", a.ReturnDate!.Value));
+                $"{EquipmentText(a.Equipment)} ← {PersonText(a.Personnel)}{ByText(a.ReturnedBy)}", a.ReturnDate!.Value));
 
         // Son bakım/arıza kayıtları
         var records = db.MaintenanceRecords
-            .Include(m => m.Equipment)
+            .Include(m => m.Equipment).Include(m => m.CreatedBy)
             .OrderByDescending(m => m.RecordDate).Take(10).ToList();
         foreach (var m in records)
         {
             string title = m.Type == MaintenanceType.Ariza ? "Arıza kaydı oluşturuldu" : "Ekipman bakıma gönderildi";
-            activities.Add(new ActivityItem(title, $"{EquipmentText(m.Equipment)} · {m.Description}", m.RecordDate));
+            activities.Add(new ActivityItem(title, $"{EquipmentText(m.Equipment)} · {m.Description}{ByText(m.CreatedBy)}", m.RecordDate));
         }
 
         // Tamamlanan bakımlar
         var completed = db.MaintenanceRecords
-            .Include(m => m.Equipment)
+            .Include(m => m.Equipment).Include(m => m.CompletedBy)
             .Where(m => m.CompletedDate != null)
             .OrderByDescending(m => m.CompletedDate).Take(10).ToList();
         foreach (var m in completed)
             activities.Add(new ActivityItem("Bakım tamamlandı",
-                $"{EquipmentText(m.Equipment)} · {m.Description}", m.CompletedDate!.Value));
+                $"{EquipmentText(m.Equipment)} · {m.Description}{ByText(m.CompletedBy)}", m.CompletedDate!.Value));
 
         // Hepsini tarihe göre sıralayıp en yeni 8 tanesini göster
         RecentActivities = activities.OrderByDescending(x => x.Date).Take(8).ToList();
     }
 
     private static string EquipmentText(Equipment? e) => e == null ? "-" : $"{e.Code} · {e.Name}";
+    // " · Sistem Yöneticisi" gibi: işlemi yapan kullanıcı (eski kayıtta yoksa boş)
+    private static string ByText(User? u) => u == null ? "" : $" · {u.FullName}";
     private static string PersonText(Personnel? p) => p == null ? "-" : $"{p.FirstName} {p.LastName}";
 }

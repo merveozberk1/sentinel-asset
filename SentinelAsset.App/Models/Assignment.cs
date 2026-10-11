@@ -17,4 +17,10 @@ public class Assignment
     public DateTime AssignedDate { get; set; }
     public DateTime? ReturnDate { get; set; }          // null = hâlâ zimmetli
     public string? Note { get; set; }
+
+    // İşlemi yapan kullanıcılar (eski kayıtlarda boş olabilir)
+    public int? AssignedByUserId { get; set; }
+    public User? AssignedBy { get; set; }
+    public int? ReturnedByUserId { get; set; }
+    public User? ReturnedBy { get; set; }
 }

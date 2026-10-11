@@ -133,11 +133,13 @@
 
                     <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,1,0,1" Padding="20,9"
                             IsVisible="{Binding !HasNoHistory}">
-                        <Grid ColumnDefinitions="*,110,120,*" ColumnSpacing="12">
+                        <Grid ColumnDefinitions="*,100,130,110,130,*" ColumnSpacing="12">
                             <TextBlock Grid.Column="0" Text="Personel" Classes="th" />
                             <TextBlock Grid.Column="1" Text="Zimmet tarihi" Classes="th" />
-                            <TextBlock Grid.Column="2" Text="İade tarihi" Classes="th" />
-                            <TextBlock Grid.Column="3" Text="Açıklama" Classes="th" />
+                            <TextBlock Grid.Column="2" Text="Zimmetleyen" Classes="th" />
+                            <TextBlock Grid.Column="3" Text="İade tarihi" Classes="th" />
+                            <TextBlock Grid.Column="4" Text="İade alan" Classes="th" />
+                            <TextBlock Grid.Column="5" Text="Açıklama" Classes="th" />
                         </Grid>
                     </Border>
 
@@ -145,11 +147,13 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:EquipmentHistoryRow">
                                 <Border BorderBrush="#F1F5F9" BorderThickness="0,0,0,1" Padding="20,11">
-                                    <Grid ColumnDefinitions="*,110,120,*" ColumnSpacing="12">
+                                    <Grid ColumnDefinitions="*,100,130,110,130,*" ColumnSpacing="12">
                                         <TextBlock Grid.Column="0" Text="{Binding PersonName}" Foreground="#1E293B" TextTrimming="CharacterEllipsis" />
                                         <TextBlock Grid.Column="1" Text="{Binding AssignedText}" Foreground="#475569" />
-                                        <TextBlock Grid.Column="2" Text="{Binding ReturnText}" Foreground="#475569" />
-                                        <TextBlock Grid.Column="3" Text="{Binding Note}" Foreground="#475569" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="2" Text="{Binding AssignedBy}" Foreground="#475569" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="3" Text="{Binding ReturnText}" Foreground="#475569" />
+                                        <TextBlock Grid.Column="4" Text="{Binding ReturnedBy}" Foreground="#475569" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="5" Text="{Binding Note}" Foreground="#475569" TextTrimming="CharacterEllipsis" />
                                     </Grid>
                                 </Border>
                             </DataTemplate>

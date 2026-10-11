@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using SentinelAsset.App.Models;
+using SentinelAsset.App.Services;
 
 namespace SentinelAsset.App.Data;
 
@@ -13,10 +14,10 @@ public class AppDbContext : DbContext
     public DbSet<Assignment> Assignments => Set<Assignment>();
     public DbSet<MaintenanceRecord> MaintenanceRecords => Set<MaintenanceRecord>();
 
-    // Bağlantı adresi. Docker'daki PostgreSQL'imiz 5434 portunda çalışıyor.
+    // Bağlantı adresi appsettings.json dosyasından (veya SENTINEL_DB ortam değişkeninden) okunur.
     protected override void OnConfiguring(DbContextOptionsBuilder options)
     {
-        options.UseNpgsql("Host=localhost;Port=5434;Database=sentinel_asset;Username=sentinel;Password=sentinel123");
+        options.UseNpgsql(AppConfig.ConnectionString);
     }
 
     // Tablo kuralları: benzersizlik, enum'ların yazı olarak saklanması, silme davranışı
@@ -58,6 +59,14 @@ public class AppDbContext : DbContext
             a.HasOne(x => x.Personnel).WithMany(p => p.Assignments)
                 .HasForeignKey(x => x.PersonnelId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // Zimmeti veren ve iade alan kullanıcı (Users tablosuna foreign key)
+            a.HasOne(x => x.AssignedBy).WithMany()
+                .HasForeignKey(x => x.AssignedByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+            a.HasOne(x => x.ReturnedBy).WithMany()
+                .HasForeignKey(x => x.ReturnedByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
         b.Entity<MaintenanceRecord>(m =>
@@ -69,6 +78,14 @@ public class AppDbContext : DbContext
 
             m.HasOne(x => x.Equipment).WithMany(e => e.MaintenanceRecords)
                 .HasForeignKey(x => x.EquipmentId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Kaydı açan ve tamamlayan kullanıcı (Users tablosuna foreign key)
+            m.HasOne(x => x.CreatedBy).WithMany()
+                .HasForeignKey(x => x.CreatedByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+            m.HasOne(x => x.CompletedBy).WithMany()
+                .HasForeignKey(x => x.CompletedByUserId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
     }

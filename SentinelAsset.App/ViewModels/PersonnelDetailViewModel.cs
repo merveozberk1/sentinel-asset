@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.EntityFrameworkCore;
 using SentinelAsset.App.Data;
@@ -29,6 +30,11 @@ public partial class PersonnelDetailViewModel : ViewModelBase
     public string IdentityText { get; }
 
     public List<HeldEquipmentRow> Current { get; }
+    public List<int> CurrentAssignmentIds { get; }   // Tutanağa girecek zimmet kayıtları
+
+    // PDF aktarma sonucu mesajları
+    [ObservableProperty] public partial string ExportSuccess { get; set; } = "";
+    [ObservableProperty] public partial string ExportError { get; set; } = "";
     public List<HistoryRow> History { get; }
     public string CurrentTitle => $"Şu an üzerindeki ekipmanlar ({Current.Count})";
     public bool HasNoCurrent => Current.Count == 0;
@@ -64,6 +70,8 @@ public partial class PersonnelDetailViewModel : ViewModelBase
                 a.Equipment!.Code, a.Equipment.Name, a.Equipment.Category?.Name ?? "-",
                 a.AssignedDate.ToString("dd.MM.yyyy"), a.Note ?? "-"))
             .ToList();
+
+        CurrentAssignmentIds = all.Where(a => a.ReturnDate == null).Select(a => a.Id).ToList();
 
         // Geçmiş: hepsi, iade edilenler ve devam edenler
         History = all.Select(a => new HistoryRow(

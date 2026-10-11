@@ -14,7 +14,7 @@ using SentinelAsset.App.Services;
 namespace SentinelAsset.App.ViewModels;
 
 // Kartın "Zimmet geçmişi" tablosundaki satır
-public record EquipmentHistoryRow(string PersonName, string AssignedText, string ReturnText, string Note);
+public record EquipmentHistoryRow(string PersonName, string AssignedText, string AssignedBy, string ReturnText, string ReturnedBy, string Note);
 
 // Ekipman Kartı: tek ekipmanın bütün bilgileri, geçmişi ve hızlı işlemleri.
 public partial class EquipmentDetailViewModel : ViewModelBase
@@ -86,7 +86,7 @@ public partial class EquipmentDetailViewModel : ViewModelBase
         QrImage = new Bitmap(new MemoryStream(QrService.CreatePng(eq.Code)));
 
         // Zimmet geçmişi (Assignments + Personnel JOIN), en yeni en üstte
-        var assignments = db.Assignments.Include(a => a.Personnel)
+        var assignments = db.Assignments.Include(a => a.Personnel).Include(a => a.AssignedBy).Include(a => a.ReturnedBy)
             .Where(a => a.EquipmentId == id)
             .OrderByDescending(a => a.AssignedDate).ThenByDescending(a => a.Id)
             .ToList();
@@ -100,7 +100,9 @@ public partial class EquipmentDetailViewModel : ViewModelBase
         History = assignments.Select(a => new EquipmentHistoryRow(
             $"{a.Personnel!.FirstName} {a.Personnel.LastName}",
             a.AssignedDate.ToString("dd.MM.yyyy"),
+            a.AssignedBy?.FullName ?? "-",
             a.ReturnDate?.ToString("dd.MM.yyyy") ?? "Devam ediyor",
+            a.ReturnedBy?.FullName ?? "-",
             a.Note ?? "-")).ToList();
 
         // Bakım / arıza geçmişi
