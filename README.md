@@ -1,5 +1,7 @@
 # Sentinel Asset
 
+[![Testler](https://github.com/merveozberk1/sentinel-asset/actions/workflows/tests.yml/badge.svg)](https://github.com/merveozberk1/sentinel-asset/actions/workflows/tests.yml)
+
 Teknik ekipman ve zimmet yönetimi için masaüstü otomasyonu. Kurumdaki ekipmanların envanterini, kimde olduğunu,
 zimmet / iade geçmişini ve bakım / arıza kayıtlarını takip eder.
 
@@ -48,8 +50,8 @@ docker run -d --name sentinel-postgres --restart unless-stopped -e POSTGRES_USER
 **2. Projeyi indir ve veritabanı ayarını oluştur:**
 
 ```bash
-git clone <depo-adresi>
-cd "SENTINEL ASSET"
+git clone https://github.com/merveozberk1/sentinel-asset.git
+cd sentinel-asset
 cp SentinelAsset.App/appsettings.example.json SentinelAsset.App/appsettings.json
 ```
 
@@ -159,6 +161,8 @@ Testler gerçek verinize dokunmaz: `appsettings.json`'daki bağlantıyı kullan�
 sıfırdan kurar (test veritabanı adı `_test` ile bitmiyorsa güvenlik için testler durur). Başka bir bağlantı için `SENTINEL_TEST_DB` ortam değişkeni kullanılabilir.
 PostgreSQL container'ı çalışıyor ve `appsettings.json` hazır olmalıdır.
 
+Testler her gönderimde GitHub Actions üzerinde, geçici bir PostgreSQL ile otomatik çalışır ([`tests.yml`](.github/workflows/tests.yml)).
+
 ## Sorun giderme
 
 | Sorun | Çözüm |
@@ -168,6 +172,10 @@ PostgreSQL container'ı çalışıyor ve `appsettings.json` hazır olmalıdır.
 | Yönetici şifresini unuttum | Kullanıcıları sıfırlayın, uygulamayı yeniden açınca **İlk Kurulum** ekranı çıkar ve yeni şifre belirlersiniz: `docker exec sentinel-postgres psql -U sentinel -d sentinel_asset -c 'UPDATE "Assignments" SET "AssignedByUserId" = NULL, "ReturnedByUserId" = NULL; UPDATE "MaintenanceRecords" SET "CreatedByUserId" = NULL, "CompletedByUserId" = NULL; DELETE FROM "Users";'` (Eski kayıtlar yeni yöneticiye otomatik atanır.) |
 | "Veritabanı bağlantı ayarı bulunamadı" | `cp SentinelAsset.App/appsettings.example.json SentinelAsset.App/appsettings.json` yapıp şifreyi yazın |
 | Sunum öncesi temiz başlangıç | **Ayarlar → Örnek Veriyi Sıfırla** |
+
+## Ekran görüntüleri
+
+Ekran görüntüleri tanıtım deposunda: [sentinel-asset-showcase](https://github.com/merveozberk1/sentinel-asset-showcase)
 
 ## Kullanılan kütüphaneler
 
