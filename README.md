@@ -2,6 +2,8 @@
 
 [![Testler](https://github.com/merveozberk1/sentinel-asset/actions/workflows/tests.yml/badge.svg)](https://github.com/merveozberk1/sentinel-asset/actions/workflows/tests.yml)
 
+**Türkçe** | [English](README.en.md)
+
 Teknik ekipman ve zimmet yönetimi için masaüstü otomasyonu. Kurumdaki ekipmanların envanterini, kimde olduğunu,
 zimmet / iade geçmişini ve bakım / arıza kayıtlarını takip eder.
 
